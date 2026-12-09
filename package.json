@@ -20,6 +20,7 @@
 		"prepare": "husky",
 		"test": "vitest run",
 		"test:watch": "vitest",
+		"test:e2e": "playwright test",
 		"test:db:up": "docker compose -f docker-compose.test.yml up -d --wait",
 		"test:db:down": "docker compose -f docker-compose.test.yml down",
 		"test:db:migrate": "dotenv -e .env.test -o -- prisma migrate deploy",
@@ -98,6 +99,7 @@
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.3.11",
+		"@playwright/test": "^1.65.2",
 		"@tailwindcss/postcss": "^4",
 		"@types/bcryptjs": "^3.0.0",
 		"@types/html-pdf": "^3.0.3",

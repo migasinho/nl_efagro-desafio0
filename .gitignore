@@ -54,3 +54,7 @@ scripts/database-urls.txt
 qa-run.mjs
 qa-shots.mjs
 qa-screenshots/
+
+# Playwright
+/test-results/
+/playwright-report/
