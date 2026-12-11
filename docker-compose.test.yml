@@ -1,0 +1,27 @@
+# Banco PostgreSQL LOCAL só para testes (dados fictícios).
+# Subir:   npm run test:db:up
+# Derrubar: npm run test:db:down
+#
+# A versão principal deve ser a mesma do banco de produção (painel do Supabase →
+# Settings → Infrastructure). Se for diferente, troque com POSTGRES_MAJOR=15, por exemplo.
+services:
+  postgres-test:
+    image: postgres:${POSTGRES_MAJOR:-17}-alpine
+    container_name: nl_efagro_test_db
+    environment:
+      POSTGRES_USER: teste
+      POSTGRES_PASSWORD: teste_local_descartavel
+      POSTGRES_DB: efagro_test
+    ports:
+      # Porta fora do padrão (5432) para não colidir com outro Postgres da máquina.
+      - "127.0.0.1:54329:5432"
+    volumes:
+      - efagro_test_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U teste -d efagro_test"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+volumes:
+  efagro_test_data:

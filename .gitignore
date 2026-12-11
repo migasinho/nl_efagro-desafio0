@@ -32,6 +32,8 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
+!.env.test.example
 
 # vercel
 .vercel
@@ -52,3 +54,7 @@ scripts/database-urls.txt
 qa-run.mjs
 qa-shots.mjs
 qa-screenshots/
+
+# Playwright
+/test-results/
+/playwright-report/
