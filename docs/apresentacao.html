@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NL Agro — Apresentação visual (E F Agronegócios)</title>
+<style>
+  :root{
+    --bg:#0b0f0e; --panel:#111715; --panel2:#161d1b; --border:#26302d;
+    --fg:#e7efec; --muted:#8aa39b; --emerald:#34d399; --lime:#a3e635;
+    --sky:#38bdf8; --amber:#fbbf24; --rose:#fb7185; --orange:#fb923c; --green:#22c55e;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:14px;line-height:1.45}
+  a{color:inherit}
+  .app{display:flex;min-height:100vh}
+  /* Sidebar */
+  .sidebar{width:248px;flex-shrink:0;background:var(--panel);border-right:1px solid var(--border);padding:16px 12px;position:sticky;top:0;height:100vh;overflow:auto}
+  .brand{display:flex;align-items:center;gap:10px;padding:8px 10px 14px;border-bottom:1px solid var(--border);margin-bottom:10px}
+  .brand .logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--emerald),var(--lime));display:flex;align-items:center;justify-content:center;font-weight:800;color:#06281d}
+  .brand b{font-size:15px}
+  .brand small{display:block;color:var(--muted);font-size:11px;font-weight:500}
+  .group-label{color:var(--muted);font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;padding:14px 10px 6px;font-weight:700}
+  .navitem{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;cursor:pointer;color:var(--fg);font-weight:500;border:1px solid transparent}
+  .navitem:hover{background:var(--panel2)}
+  .navitem.active{background:rgba(52,211,153,.12);border-color:rgba(52,211,153,.25);color:var(--emerald)}
+  .navitem .ic{width:18px;text-align:center;opacity:.9}
+  .navitem.dim{color:var(--muted)}
+  /* Main */
+  .main{flex:1;min-width:0;display:flex;flex-direction:column}
+  .topbar{height:56px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 20px;background:linear-gradient(90deg,rgba(52,211,153,.06),transparent)}
+  .topbar .who{display:flex;align-items:center;gap:10px;color:var(--muted)}
+  .avatar{width:30px;height:30px;border-radius:50%;background:var(--panel2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--emerald)}
+  .content{padding:22px;max-width:1180px;width:100%;margin:0 auto}
+  .page-head{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--border);padding-bottom:12px;margin-bottom:18px}
+  .page-head .badge-ic{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:18px}
+  .page-head h1{font-size:17px;margin:0}
+  .page-head p{margin:2px 0 0;color:var(--muted);font-size:12px}
+  /* helpers */
+  .row{display:flex;gap:14px;flex-wrap:wrap}
+  .grid{display:grid;gap:14px}
+  .cards6{grid-template-columns:repeat(6,1fr)}
+  .cards3{grid-template-columns:repeat(3,1fr)}
+  .cards2{grid-template-columns:repeat(2,1fr)}
+  @media(max-width:1000px){.cards6{grid-template-columns:repeat(3,1fr)}.cards3{grid-template-columns:repeat(2,1fr)}}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:16px}
+  .card h3{margin:0 0 2px;font-size:13px}
+  .card .sub{color:var(--muted);font-size:11.5px;margin-bottom:12px}
+  .kpi .label{color:var(--muted);font-size:11.5px;display:flex;justify-content:space-between;align-items:center}
+  .kpi .val{font-size:22px;font-weight:800;margin-top:6px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{text-align:left;color:var(--muted);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.03em;padding:8px 10px;border-bottom:1px solid var(--border)}
+  td{padding:10px;border-bottom:1px solid var(--border)}
+  tr:last-child td{border-bottom:none}
+  .right{text-align:right}
+  .b{font-weight:700}
+  .muted{color:var(--muted)}
+  .pill{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:600}
+  .p-sky{background:rgba(56,189,248,.15);color:var(--sky)}
+  .p-amber{background:rgba(251,191,36,.15);color:var(--amber)}
+  .p-emerald{background:rgba(52,211,153,.15);color:var(--emerald)}
+  .p-zinc{background:rgba(160,160,160,.15);color:#c5cfcb}
+  .p-rose{background:rgba(251,113,133,.15);color:var(--rose)}
+  .p-orange{background:rgba(251,146,60,.15);color:var(--orange)}
+  .btn{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:9px;border:1px solid var(--border);background:var(--panel2);color:var(--fg);font-size:12.5px;font-weight:600;cursor:pointer}
+  .btn.primary{background:linear-gradient(135deg,var(--emerald),#16a34a);border:none;color:#04261b}
+  .btn.ghost{background:transparent}
+  .btn.sm{padding:5px 9px;font-size:12px}
+  .bar{height:8px;border-radius:999px;background:var(--panel2);overflow:hidden}
+  .bar > i{display:block;height:100%;border-radius:999px}
+  .funnel .line{display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px}
+  .funnel .item{margin-bottom:12px}
+  /* dialog mock */
+  .dialog{background:var(--panel);border:1px solid var(--border);border-radius:16px;max-width:520px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+  .dialog .dh{padding:16px 18px;border-bottom:1px solid var(--border)}
+  .dialog .dh h4{margin:0;font-size:15px}
+  .dialog .dh p{margin:4px 0 0;color:var(--muted);font-size:12px}
+  .dialog .db{padding:16px 18px;display:grid;gap:12px}
+  .dialog .df{padding:14px 18px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px}
+  .field label{display:block;color:var(--muted);font-size:11.5px;margin-bottom:5px}
+  .input{width:100%;background:var(--panel2);border:1px solid var(--border);border-radius:9px;padding:8px 10px;color:var(--fg);font-size:13px}
+  .twocol{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .hint{font-size:11.5px;color:var(--muted)}
+  .hint.bad{color:var(--rose)}
+  .section-note{background:linear-gradient(135deg,rgba(52,211,153,.08),rgba(163,230,53,.05));border:1px solid rgba(52,211,153,.2);border-radius:12px;padding:14px 16px;margin-bottom:16px;font-size:13px}
+  .section-note b{color:var(--emerald)}
+  .flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .flow .step{background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:8px 12px;font-size:12px;font-weight:600}
+  .flow .arrow{color:var(--muted)}
+  .screen{display:none}
+  .screen.active{display:block}
+  .two-up{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:900px){.two-up{grid-template-columns:1fr}}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:11.5px;color:var(--muted)}
+  .dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:5px;vertical-align:middle}
+  .tabbar{display:flex;gap:6px;background:var(--panel2);padding:4px;border-radius:10px;width:fit-content;margin-bottom:14px}
+  .tab{padding:6px 14px;border-radius:8px;font-size:12.5px;font-weight:600;cursor:pointer;color:var(--muted)}
+  .tab.active{background:var(--panel);color:var(--fg)}
+  .cap{font-size:11px;color:var(--muted);margin-top:6px;font-style:italic}
+  .demo-banner{background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.3);color:var(--amber);padding:6px 12px;border-radius:8px;font-size:11.5px;font-weight:600;display:inline-flex;gap:6px;align-items:center}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">EF</div>
+      <div><b>NL Agro</b><small>E F Agronegócios</small></div>
+    </div>
+    <div class="group-label">Principal</div>
+    <div class="navitem active" data-screen="dashboard"><span class="ic">📊</span> Dashboard</div>
+    <div class="group-label">Operações</div>
+    <div class="navitem" data-screen="lotes"><span class="ic">📦</span> Lotes &amp; Beneficiamento</div>
+    <div class="navitem" data-screen="vendas"><span class="ic">🛒</span> Vendas / Saídas</div>
+    <div class="navitem" data-screen="faturas"><span class="ic">🧾</span> Faturamento</div>
+    <div class="group-label">Financeiro</div>
+    <div class="navitem" data-screen="contas"><span class="ic">💰</span> Contas a Receber</div>
+    <div class="navitem dim"><span class="ic">📉</span> Gestão de Custos</div>
+    <div class="navitem dim"><span class="ic">🏦</span> Financeiro</div>
+    <div class="group-label">Administração</div>
+    <div class="navitem" data-screen="cadastros"><span class="ic">🗂️</span> Cadastros</div>
+    <div class="navitem dim"><span class="ic">📄</span> NFes Emitidas</div>
+    <div class="group-label">Outros (mantidos)</div>
+    <div class="navitem dim"><span class="ic">💬</span> Omni / WhatsApp</div>
+    <div class="navitem dim"><span class="ic">🤖</span> IA Completa</div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <div class="demo-banner">⚠️ Apresentação estática — dados de exemplo (mandioquinha-salsa, lima)</div>
+      <div class="who"><span>João — admin</span><div class="avatar">J</div></div>
+    </div>
+    <div class="content">
+
+      <!-- ===================== DASHBOARD ===================== -->
+      <section class="screen active" id="dashboard">
+        <div class="page-head">
+          <div class="badge-ic" style="background:rgba(52,211,153,.15)">📊</div>
+          <div><h1>Dashboard</h1><p>Visão geral em tempo real — "quanto tenho e quanto fiz"</p></div>
+        </div>
+
+        <div class="section-note">
+          O dashboard responde direto às <b>3 dores</b>: estoque real (em 2 camadas), o que já vendeu mas
+          ainda não faturou, e o que tem a receber — tudo calculado a partir do <b>ledger de movimentações</b>.
+        </div>
+
+        <div class="grid cards6">
+          <div class="card kpi"><div class="label">Kg disponível <span>🟢</span></div><div class="val" style="color:var(--emerald)">8.420 kg</div></div>
+          <div class="card kpi"><div class="label">Caixas a beneficiar <span>📦</span></div><div class="val" style="color:var(--lime)">312</div></div>
+          <div class="card kpi"><div class="label">Vendido s/ nota <span>🛒</span></div><div class="val" style="color:var(--sky)">R$ 18.940</div></div>
+          <div class="card kpi"><div class="label">Faturado no mês <span>🧾</span></div><div class="val" style="color:var(--orange)">R$ 64.300</div></div>
+          <div class="card kpi"><div class="label">A receber <span>💰</span></div><div class="val" style="color:var(--green)">R$ 41.110</div></div>
+          <div class="card kpi"><div class="label">Vencidas <span>⚠️</span></div><div class="val" style="color:var(--rose)">R$ 6.250</div></div>
+        </div>
+
+        <div class="two-up" style="margin-top:14px">
+          <div class="card funnel">
+            <h3>Funil do estoque</h3>
+            <div class="sub">Do recebimento ao disponível (kg)</div>
+            <div class="item"><div class="line"><span class="muted">Recebido (bruto est.)</span><span class="b">14.500 kg</span></div><div class="bar"><i style="width:100%;background:var(--sky)"></i></div></div>
+            <div class="item"><div class="line"><span class="muted">Beneficiado</span><span class="b">11.180 kg</span></div><div class="bar"><i style="width:77%;background:var(--lime)"></i></div></div>
+            <div class="item"><div class="line"><span class="muted">Disponível</span><span class="b">8.420 kg</span></div><div class="bar"><i style="width:58%;background:var(--emerald)"></i></div></div>
+            <div class="item"><div class="line"><span class="muted">Merma</span><span class="b">1.340 kg</span></div><div class="bar"><i style="width:9%;background:var(--rose)"></i></div></div>
+          </div>
+          <div class="card">
+            <h3>Estoque por produto</h3>
+            <div class="sub">Bruto (caixas) × disponível (kg)</div>
+            <table>
+              <thead><tr><th>Produto</th><th class="right">A beneficiar</th><th class="right">Disponível</th></tr></thead>
+              <tbody>
+                <tr><td class="b">Mandioquinha-salsa</td><td class="right">180 cx</td><td class="right b">5.120 kg</td></tr>
+                <tr><td class="b">Lima <span class="muted" style="font-size:11px">· abaixo do mínimo</span></td><td class="right">132 cx</td><td class="right b" style="color:var(--rose)">280 kg</td></tr>
+                <tr><td class="b">Inhame</td><td class="right">0 cx</td><td class="right b">3.020 kg</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== LOTES ===================== -->
+      <section class="screen" id="lotes">
+        <div class="page-head">
+          <div class="badge-ic" style="background:rgba(163,230,53,.15)">📦</div>
+          <div><h1>Lotes &amp; Beneficiamento</h1><p>Recebimento em caixas, beneficiamento parcial em quilos e merma</p></div>
+        </div>
+
+        <div class="section-note">
+          <b>Resolve a Dor 1.</b> O lote chega em <b>caixas</b> (camada BRUTO). O beneficiamento acontece
+          aos poucos: cada sessão tira caixas do bruto e gera quilos prontos (camada BENEFICIADO), registrando a merma.
+          O <b>disponível sobe em tempo real</b>, mesmo com o lote ainda em andamento.
+          <div class="flow">
+            <span class="step">Recebido (caixas)</span><span class="arrow">→</span>
+            <span class="step">Beneficiamento parcial (vários dias)</span><span class="arrow">→</span>
+            <span class="step">Disponível (kg)</span>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <div></div>
+          <button class="btn primary">＋ Novo lote</button>
+        </div>
+
+        <div class="card" style="padding:0;overflow:hidden">
+          <table>
+            <thead><tr><th>Produto</th><th>Fornecedor</th><th class="right">Caixas</th><th class="right">A beneficiar</th><th class="right">Kg benef.</th><th class="right">Merma (kg)</th><th>Status</th><th class="right">Ações</th></tr></thead>
+            <tbody>
+              <tr>
+                <td class="b">Lima <span class="muted" style="font-size:11px">#L-0425</span></td><td class="muted">Sítio Boa Vista</td>
+                <td class="right">500</td><td class="right b">132</td><td class="right">9.640,0</td><td class="right" style="color:var(--rose)">820,0</td>
+                <td><span class="pill p-amber">Em beneficiamento</span></td>
+                <td class="right"><button class="btn sm">✂ Beneficiar</button> <button class="btn sm ghost muted">Encerrar</button></td>
+              </tr>
+              <tr>
+                <td class="b">Mandioquinha-salsa</td><td class="muted">Cooperativa MG</td>
+                <td class="right">260</td><td class="right b">180</td><td class="right">2.140,0</td><td class="right" style="color:var(--rose)">160,0</td>
+                <td><span class="pill p-amber">Em beneficiamento</span></td>
+                <td class="right"><button class="btn sm">✂ Beneficiar</button> <button class="btn sm ghost muted">Encerrar</button></td>
+              </tr>
+              <tr>
+                <td class="b">Inhame</td><td class="muted">Produtor J. Silva</td>
+                <td class="right">120</td><td class="right b">0</td><td class="right">3.020,0</td><td class="right" style="color:var(--rose)">240,0</td>
+                <td><span class="pill p-emerald">Beneficiado</span></td>
+                <td class="right"><button class="btn sm" disabled style="opacity:.4">✂ Beneficiar</button> <button class="btn sm ghost muted">Encerrar</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="cap">Tabela real do componente <code>agro-lotes.tsx</code>. "A beneficiar" = caixas recebidas − caixas já processadas.</p>
+
+        <div class="two-up" style="margin-top:18px">
+          <div>
+            <p class="muted b" style="font-size:12px;margin-bottom:8px">Diálogo: Novo lote</p>
+            <div class="dialog">
+              <div class="dh"><h4>Novo lote (recebimento)</h4><p>Entrada em caixas. O bruto estimado é caixas × fator de conversão.</p></div>
+              <div class="db">
+                <div class="field"><label>Produto</label><div class="input">Lima ▾</div></div>
+                <div class="field"><label>Fornecedor (opcional)</label><div class="input">Sítio Boa Vista ▾</div></div>
+                <div class="twocol">
+                  <div class="field"><label>Caixas recebidas</label><div class="input">500</div></div>
+                  <div class="field"><label>Fator (kg/caixa) — padrão 29</label><div class="input">29</div></div>
+                </div>
+                <div class="hint">Bruto estimado: <b style="color:var(--fg)">14.500,0 kg</b></div>
+              </div>
+              <div class="df"><button class="btn ghost">Cancelar</button><button class="btn primary">Lançar lote</button></div>
+            </div>
+          </div>
+          <div>
+            <p class="muted b" style="font-size:12px;margin-bottom:8px">Diálogo: Registrar beneficiamento</p>
+            <div class="dialog">
+              <div class="dh"><h4>Registrar beneficiamento</h4><p>Lima — saldo a beneficiar: 132 caixas</p></div>
+              <div class="db">
+                <div class="twocol">
+                  <div class="field"><label>Caixas processadas</label><div class="input">40</div></div>
+                  <div class="field"><label>Kg líquido (pesado)</label><div class="input">1.090</div></div>
+                </div>
+                <div class="field"><label>Merma (kg) — opcional</label><div class="input muted">Em branco = calculada pelo rendimento</div></div>
+                <div class="hint">Gera no ledger: <b style="color:var(--fg)">−40 cx (BRUTO)</b> e <b style="color:var(--fg)">+1.090 kg (BENEFICIADO)</b></div>
+              </div>
+              <div class="df"><button class="btn ghost">Cancelar</button><button class="btn primary">Registrar</button></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== VENDAS ===================== -->
+      <section class="screen" id="vendas">
+        <div class="page-head">
+          <div class="badge-ic" style="background:rgba(52,211,153,.15)">🛒</div>
+          <div><h1>Vendas / Saídas</h1><p>A saída física baixa o estoque uma única vez. A nota é emitida depois.</p></div>
+        </div>
+
+        <div class="section-note">
+          <b>Resolve as Dores 2 e 3.</b> Criar a venda é um rascunho. Ao <b>despachar</b>, o sistema gera
+          <b>um único</b> movimento <code>SAIDA_VENDA</code> (−kg) — baixa o estoque uma vez só.
+          Faturar depois <b>não</b> baixa de novo.
+          <div class="flow">
+            <span class="step">Rascunho</span><span class="arrow">→</span>
+            <span class="step">Despachada (baixa 1x)</span><span class="arrow">→</span>
+            <span class="step">Faturada</span>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;margin-bottom:12px"><button class="btn primary">🛒 Nova venda</button></div>
+
+        <div class="card" style="padding:0;overflow:hidden">
+          <table>
+            <thead><tr><th>Data</th><th>Cliente</th><th>Itens</th><th class="right">Valor estimado</th><th>Status</th><th class="right">Ações</th></tr></thead>
+            <tbody>
+              <tr><td>22/06/2026</td><td class="b">MAP Frutas</td><td class="muted">2 itens</td><td class="right">R$ 7.480</td><td><span class="pill p-zinc">Rascunho</span></td><td class="right"><button class="btn sm">➤ Despachar</button> <button class="btn sm ghost muted">Cancelar</button></td></tr>
+              <tr><td>21/06/2026</td><td class="b">MAP Frutas</td><td class="muted">3 itens</td><td class="right">R$ 11.460</td><td><span class="pill p-sky">Despachada</span></td><td class="right"><button class="btn sm ghost muted">Cancelar</button></td></tr>
+              <tr><td>20/06/2026</td><td class="b">Hortifruti Central</td><td class="muted">1 item</td><td class="right">R$ 3.900</td><td><span class="pill p-emerald">Faturada</span></td><td class="right muted">—</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div style="margin-top:18px;max-width:560px">
+          <p class="muted b" style="font-size:12px;margin-bottom:8px">Diálogo: Nova venda (com disponível em tempo real)</p>
+          <div class="dialog" style="max-width:560px">
+            <div class="dh"><h4>Nova venda</h4><p>Cria um rascunho. O estoque só baixa quando você despachar.</p></div>
+            <div class="db">
+              <div class="field"><label>Cliente</label><div class="input">MAP Frutas ▾</div></div>
+              <div class="field"><label>Itens (kg)</label>
+                <div style="display:grid;grid-template-columns:1fr 70px 70px;gap:8px;margin-bottom:6px">
+                  <div class="input">Mandioquinha-salsa (5.120 kg disp.) ▾</div><div class="input">800</div><div class="input">4,80</div>
+                </div>
+                <div class="hint">Disponível: 5.120 kg</div>
+                <div style="display:grid;grid-template-columns:1fr 70px 70px;gap:8px;margin:8px 0 6px">
+                  <div class="input">Lima (280 kg disp.) ▾</div><div class="input">350</div><div class="input">3,20</div>
+                </div>
+                <div class="hint bad">Disponível: 280 kg — excede! (pode despachar com confirmação)</div>
+              </div>
+              <div class="right">Total estimado: <b>R$ 4.960</b></div>
+            </div>
+            <div class="df"><button class="btn ghost">Cancelar</button><button class="btn primary">Criar venda</button></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== FATURAS ===================== -->
+      <section class="screen" id="faturas">
+        <div class="page-head">
+          <div class="badge-ic" style="background:rgba(251,146,60,.15)">🧾</div>
+          <div><h1>Faturamento</h1><p>Consolida vendas despachadas por romaneio. Emitir NÃO baixa estoque.</p></div>
+        </div>
+
+        <div class="section-note">
+          <b>Resolve a Dor 2.</b> A cada ciclo (ex.: 15 dias) você abre uma fatura que junta as vendas
+          despachadas do cliente. Lança o <b>romaneio do cliente</b> (a quantidade/preço autoritativos),
+          <b>reconcilia</b> divergências (devolução volta ao estoque; perda não mexe) e <b>emite</b> —
+          gerando a conta a receber, <b>sem tocar no estoque</b>.
+          <div class="flow">
+            <span class="step">Abrir (junta vendas)</span><span class="arrow">→</span>
+            <span class="step">Romaneio do cliente</span><span class="arrow">→</span>
+            <span class="step">Reconciliar</span><span class="arrow">→</span>
+            <span class="step">Emitir + Conta a receber</span>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;margin-bottom:12px"><button class="btn primary">🧾 Nova fatura</button></div>
+
+        <div class="card" style="padding:0;overflow:hidden">
+          <table>
+            <thead><tr><th>Cliente</th><th class="right">Total</th><th>Emissão</th><th>Vencimento</th><th>NF-e</th><th>Status</th><th class="right">Ações</th></tr></thead>
+            <tbody>
+              <tr><td class="b">MAP Frutas</td><td class="right">R$ 22.980</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td><span class="pill p-zinc">Rascunho</span></td><td class="right"><button class="btn sm">Abrir</button></td></tr>
+              <tr><td class="b">MAP Frutas</td><td class="right">R$ 31.320</td><td>07/06/2026</td><td>22/06/2026</td><td>000.124</td><td><span class="pill p-sky">Emitida</span></td><td class="right"><button class="btn sm">Abrir</button></td></tr>
+              <tr><td class="b">Hortifruti Central</td><td class="right">R$ 12.640</td><td>31/05/2026</td><td>14/06/2026</td><td>000.121</td><td><span class="pill p-emerald">Paga</span></td><td class="right"><button class="btn sm">Abrir</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div style="margin-top:18px;max-width:620px">
+          <p class="muted b" style="font-size:12px;margin-bottom:8px">Diálogo: detalhe da fatura (romaneio editável)</p>
+          <div class="dialog" style="max-width:620px">
+            <div class="dh"><h4>Fatura — MAP Frutas</h4><p>Edite o romaneio, reconcilie divergências e emita.</p></div>
+            <div class="db">
+              <div class="card" style="padding:0;overflow:hidden">
+                <table>
+                  <thead><tr><th>Produto</th><th class="right">Kg</th><th class="right">R$/kg</th><th class="right">Total</th></tr></thead>
+                  <tbody>
+                    <tr><td>Mandioquinha-salsa</td><td class="right"><span class="input" style="display:inline-block;width:70px;padding:4px 8px">2.350</span></td><td class="right"><span class="input" style="display:inline-block;width:60px;padding:4px 8px">4,80</span></td><td class="right">R$ 11.280</td></tr>
+                    <tr><td>Lima</td><td class="right"><span class="input" style="display:inline-block;width:70px;padding:4px 8px">3.650</span></td><td class="right"><span class="input" style="display:inline-block;width:60px;padding:4px 8px">3,20</span></td><td class="right">R$ 11.680</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="right">Total: <b>R$ 22.960</b></div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button class="btn sm">📄 Salvar romaneio</button>
+                <button class="btn sm">↻ Reconciliar (devolução)</button>
+                <button class="btn sm primary">➤ Emitir</button>
+                <button class="btn sm ghost muted">✕ Cancelar</button>
+              </div>
+              <div class="hint">Reconciliação: despachado 6.100 kg × faturado 6.000 kg → 100 kg devolvidos ao estoque (DEVOLUCAO).</div>
+            </div>
+            <div class="df"><button class="btn ghost">Fechar</button></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================== CONTAS A RECEBER ===================== -->
+      <section class="screen" id="contas">
+        <div class="page-head">
+          <div class="badge-ic" style="background:rgba(34,197,94,.15)">💰</div>
+          <div><h1>Contas a Receber</h1><p>Vencimentos, recebimentos e inadimplência</p></div>
+        </div>
+
+        <div class="section-note">
+          Geradas automaticamente ao <b>emitir a fatura</b>, com vencimento = data de emissão + prazo do cliente
+          (ex.: MAP Frutas = 15 dias). Permite baixa total ou parcial.
+        </div>
+
+        <div class="grid cards2" style="max-width:440px;margin-bottom:14px">
+          <div class="card kpi"><div class="label">A receber</div><div class="val">R$ 41.110</div></div>
+          <div class="card kpi"><div class="label">Vencido</div><div class="val" style="color:var(--rose)">R$ 6.250</div></div>
+        </div>
+
+        <div class="card" style="padding:0;overflow:hidden">
+          <table>
+            <thead><tr><th>Cliente</th><th>NF-e</th><th class="right">Valor</th><th class="right">Pago</th><th>Vencimento</th><th>Status</th><th class="right">Ações</th></tr></thead>
+            <tbody>
+              <tr><td class="b">MAP Frutas</td><td class="muted">000.124</td><td class="right">R$ 31.320</td><td class="right">R$ 0</td><td>22/06/2026</td><td><span class="pill p-amber">Aberta</span></td><td class="right"><button class="btn sm">Baixar <span class="muted">(R$ 31.320)</span></button></td></tr>
+              <tr><td class="b">Hortifruti Central</td><td class="muted">000.119</td><td class="right">R$ 6.250</td><td class="right">R$ 0</td><td>10/06/2026</td><td><span class="pill p-rose">Vencida</span></td><td class="right"><button class="btn sm">Baixar <span class="muted">(R$ 6.250)</span></button></td></tr>
+              <tr><td class="b">Quitanda do Zé</td><td class="muted">000.118</td><td class="right">R$ 9.800</td><td class="right">R$ 6.000</td><td>18/06/2026</td><td><span class="pill p-amber">Parcial</span></td><td class="right"><button class="btn sm">Baixar <span class="muted">(R$ 3.800)</span></button></td></tr>
+              <tr><td class="b">Hortifruti Central</td><td class="muted">000.121</td><td class="right">R$ 12.640</td><td class="right">R$ 12.640</td><td>14/06/2026</td><td><span class="pill p-emerald">Paga</span></td><td class="right muted">—</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ===================== CADASTROS ===================== -->
+      <section class="screen" id="cadastros">
+        <div class="page-head">
+          <div class="badge-ic" style="background:rgba(160,160,160,.15)">🗂️</div>
+          <div><h1>Cadastros</h1><p>Produtos, clientes e fornecedores do agronegócio</p></div>
+        </div>
+
+        <div class="tabbar">
+          <div class="tab active" data-tab="prod">Produtos</div>
+          <div class="tab" data-tab="cli">Clientes</div>
+          <div class="tab" data-tab="forn">Fornecedores</div>
+        </div>
+
+        <div class="card tabc" data-tab="prod" style="padding:0;overflow:hidden">
+          <table>
+            <thead><tr><th>Nome</th><th>Categoria</th><th class="right">Fator (kg/cx)</th><th class="right">Estoque mín. (kg)</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td class="b">Mandioquinha-salsa</td><td class="muted">Raízes</td><td class="right">22</td><td class="right">500</td><td><span class="pill p-emerald">Ativo</span></td></tr>
+              <tr><td class="b">Lima</td><td class="muted">Cítricos</td><td class="right">29</td><td class="right">400</td><td><span class="pill p-emerald">Ativo</span></td></tr>
+              <tr><td class="b">Inhame</td><td class="muted">Raízes</td><td class="right">25</td><td class="right">300</td><td><span class="pill p-emerald">Ativo</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card tabc" data-tab="cli" style="padding:0;overflow:hidden;display:none">
+          <table>
+            <thead><tr><th>Nome</th><th>CNPJ</th><th class="right">Prazo (dias)</th><th>Ciclo</th><th>Romaneio</th></tr></thead>
+            <tbody>
+              <tr><td class="b">MAP Frutas</td><td class="muted">12.345.678/0001-90</td><td class="right">15</td><td>Quinzenal</td><td>Sim</td></tr>
+              <tr><td class="b">Hortifruti Central</td><td class="muted">98.765.432/0001-10</td><td class="right">7</td><td>Semanal</td><td>Não</td></tr>
+              <tr><td class="b">Quitanda do Zé</td><td class="muted">—</td><td class="right">0</td><td>Avulso</td><td>Não</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card tabc" data-tab="forn" style="padding:0;overflow:hidden;display:none">
+          <table>
+            <thead><tr><th>Nome</th><th>Documento</th></tr></thead>
+            <tbody>
+              <tr><td class="b">Sítio Boa Vista</td><td class="muted">11.222.333/0001-44</td></tr>
+              <tr><td class="b">Cooperativa MG</td><td class="muted">55.666.777/0001-88</td></tr>
+              <tr><td class="b">Produtor J. Silva</td><td class="muted">123.456.789-00</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <footer style="margin-top:30px;padding-top:16px;border-top:1px solid var(--border);color:var(--muted);font-size:11.5px">
+        NL Agro — fork do NL Gestão para a E F Agronegócios · Apresentação estática gerada a partir das telas reais
+        (<code>agro-dashboard</code>, <code>agro-lotes</code>, <code>agro-vendas</code>, <code>agro-faturas</code>,
+        <code>agro-contas-receber</code>, <code>agro-cadastros</code>). Dados meramente ilustrativos.
+      </footer>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Navegação entre telas
+  document.querySelectorAll('.navitem[data-screen]').forEach(function(item){
+    item.addEventListener('click', function(){
+      var id = item.getAttribute('data-screen');
+      document.querySelectorAll('.navitem').forEach(function(n){ n.classList.remove('active'); });
+      item.classList.add('active');
+      document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('active'); });
+      var el = document.getElementById(id);
+      if(el){ el.classList.add('active'); }
+      window.scrollTo({top:0,behavior:'smooth'});
+    });
+  });
+  // Abas dos cadastros
+  document.querySelectorAll('.tab').forEach(function(tab){
+    tab.addEventListener('click', function(){
+      var t = tab.getAttribute('data-tab');
+      document.querySelectorAll('.tab').forEach(function(x){ x.classList.remove('active'); });
+      tab.classList.add('active');
+      document.querySelectorAll('.tabc').forEach(function(c){
+        c.style.display = (c.getAttribute('data-tab')===t) ? '' : 'none';
+      });
+    });
+  });
+</script>
+</body>
+</html>

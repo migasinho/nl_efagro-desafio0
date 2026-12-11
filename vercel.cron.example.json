@@ -1,0 +1,11 @@
+{
+	"comment": "Configuração de Cron Jobs para Vercel",
+	"comment2": "Para ativar, copie este conteúdo para vercel.json ou adicione a seção 'crons'",
+	"crons": [
+		{
+			"path": "/api/limpar-imagens-antigas",
+			"schedule": "0 2 * * *",
+			"description": "Limpa imagens de pedidos com mais de 3 meses, diariamente às 2h da manhã (UTC)"
+		}
+	]
+}

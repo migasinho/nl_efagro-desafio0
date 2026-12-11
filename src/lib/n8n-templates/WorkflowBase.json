@@ -1,0 +1,1933 @@
+{
+	"name": "WorkflowBase_{{COMPANY_NAME}}",
+	"nodes": [
+		{
+			"parameters": {
+				"httpMethod": "POST",
+				"path": "{{WEBHOOK_UUID}}",
+				"responseMode": "lastNode",
+				"options": {}
+			},
+			"id": "webhook-001",
+			"name": "Webhook",
+			"type": "n8n-nodes-base.webhook",
+			"typeVersion": 2,
+			"position": [0, 300],
+			"webhookId": "{{WEBHOOK_UUID}}"
+		},
+		{
+			"parameters": {
+				"amount": 3,
+				"unit": "seconds"
+			},
+			"id": "wait1-001",
+			"name": "Wait1",
+			"type": "n8n-nodes-base.wait",
+			"typeVersion": 1.1,
+			"position": [220, 300]
+		},
+		{
+			"parameters": {
+				"operation": "get",
+				"tableId": "OmniChat",
+				"filters": {
+					"conditions": [
+						{
+							"keyName": "id",
+							"keyValue": "={{ $json.body.phone + \"@s.whatsapp.net\" }}"
+						}
+					]
+				}
+			},
+			"id": "supabase-getrow-001",
+			"name": "Get a row",
+			"type": "n8n-nodes-base.supabase",
+			"typeVersion": 1,
+			"position": [440, 300],
+			"alwaysOutputData": true,
+			"credentials": {
+				"supabaseApi": {
+					"id": "{{SUPABASE_CRED_ID}}",
+					"name": "{{SUPABASE_CRED_NAME}}"
+				}
+			}
+		},
+		{
+			"parameters": {
+				"conditions": {
+					"options": {
+						"caseSensitive": true,
+						"leftValue": "",
+						"typeValidation": "strict",
+						"version": 2
+					},
+					"conditions": [
+						{
+							"id": "09a85784-62a0-4e5b-8d5c-86430e1aaa47",
+							"leftValue": "={{ $json.assignedTo }}",
+							"rightValue": "Agente IA",
+							"operator": {
+								"type": "string",
+								"operation": "equals",
+								"name": "filter.operator.equals"
+							}
+						},
+						{
+							"id": "d7002e9a-4caf-4422-a365-cb497a5d23c7",
+							"leftValue": "={{ $json.assignedTo }}",
+							"rightValue": "",
+							"operator": {
+								"type": "string",
+								"operation": "empty",
+								"singleValue": true
+							}
+						}
+					],
+					"combinator": "or"
+				},
+				"options": {}
+			},
+			"id": "if-verificachamado-001",
+			"name": "VerificaChamadoIA",
+			"type": "n8n-nodes-base.if",
+			"typeVersion": 2.2,
+			"position": [660, 300]
+		},
+		{
+			"parameters": {
+				"conditions": {
+					"options": {
+						"caseSensitive": true,
+						"leftValue": "",
+						"typeValidation": "strict",
+						"version": 2
+					},
+					"conditions": [
+						{
+							"id": "f8f284d7-d91d-4802-b0f1-114c6d0abbcf",
+							"leftValue": "={{ $('Webhook').item.json.body.isGroup }}",
+							"rightValue": "",
+							"operator": {
+								"type": "boolean",
+								"operation": "false",
+								"singleValue": true
+							}
+						}
+					],
+					"combinator": "and"
+				},
+				"options": {}
+			},
+			"id": "if-verificagrupo1-001",
+			"name": "VerificaGrupo1",
+			"type": "n8n-nodes-base.if",
+			"typeVersion": 2.2,
+			"position": [880, 300]
+		},
+		{
+			"parameters": {
+				"conditions": {
+					"options": {
+						"caseSensitive": true,
+						"leftValue": "",
+						"typeValidation": "strict",
+						"version": 2
+					},
+					"conditions": [
+						{
+							"id": "1db13a93-e10d-4fc1-a049-69a26709593f",
+							"leftValue": "={{ $('Webhook').item.json.body.fromMe }}",
+							"rightValue": "",
+							"operator": {
+								"type": "boolean",
+								"operation": "true",
+								"singleValue": true
+							}
+						}
+					],
+					"combinator": "and"
+				},
+				"options": {}
+			},
+			"id": "if-verificaforme1-001",
+			"name": "VerificaForMe1",
+			"type": "n8n-nodes-base.if",
+			"typeVersion": 2.2,
+			"position": [1100, 300]
+		},
+		{
+			"parameters": {
+				"operation": "set",
+				"key": "={{ $('Webhook').item.json.body.phone + '_block' }}",
+				"value": "true",
+				"expire": true,
+				"ttl": 3600,
+				"options": {}
+			},
+			"id": "redis-criarblock1-001",
+			"name": "Criar Chave Block1",
+			"type": "n8n-nodes-base.redis",
+			"typeVersion": 1,
+			"position": [1320, 300],
+			"credentials": {
+				"redis": {
+					"id": "W7ZVhgADRvngTKYk",
+					"name": "REDISNEXT"
+				}
+			}
+		},
+		{
+			"parameters": {
+				"operation": "get",
+				"propertyName": "Chave_block",
+				"key": "={{ $('Webhook').item.json.body.phone + '_block' }}",
+				"options": {}
+			},
+			"id": "redis-buscarblock1-001",
+			"name": "Buscar Chave Block1",
+			"type": "n8n-nodes-base.redis",
+			"typeVersion": 1,
+			"position": [1540, 300],
+			"credentials": {
+				"redis": {
+					"id": "W7ZVhgADRvngTKYk",
+					"name": "REDISNEXT"
+				}
+			}
+		},
+		{
+			"parameters": {
+				"conditions": {
+					"options": {
+						"caseSensitive": true,
+						"leftValue": "",
+						"typeValidation": "loose",
+						"version": 2
+					},
+					"conditions": [
+						{
+							"id": "4944f229-d5a7-4f0f-aafc-0d91e4a2f477",
+							"leftValue": "={{ $json.Chave_block }}",
+							"rightValue": "",
+							"operator": {
+								"type": "string",
+								"operation": "exists",
+								"singleValue": true
+							}
+						}
+					],
+					"combinator": "and"
+				},
+				"looseTypeValidation": true,
+				"options": {}
+			},
+			"id": "if-verificablock1-001",
+			"name": "VerificaBlockKey1",
+			"type": "n8n-nodes-base.if",
+			"typeVersion": 2.2,
+			"position": [1760, 300]
+		},
+		{
+			"parameters": {
+				"rules": {
+					"values": [
+						{
+							"conditions": {
+								"options": {
+									"caseSensitive": true,
+									"leftValue": "",
+									"typeValidation": "strict",
+									"version": 2
+								},
+								"conditions": [
+									{
+										"leftValue": "={{ $('Webhook').item.json.body.text }}",
+										"rightValue": "conversation",
+										"operator": {
+											"type": "object",
+											"operation": "exists",
+											"singleValue": true
+										},
+										"id": "48185e96-001e-4493-92c8-bce4e6cc225a"
+									}
+								],
+								"combinator": "and"
+							},
+							"renameOutput": true,
+							"outputKey": "MenssageText"
+						},
+						{
+							"conditions": {
+								"options": {
+									"caseSensitive": true,
+									"leftValue": "",
+									"typeValidation": "strict",
+									"version": 2
+								},
+								"conditions": [
+									{
+										"id": "5831b732-cfc6-4829-bb18-6e04acc93237",
+										"leftValue": "={{ $('Webhook').item.json.body.image }}",
+										"rightValue": "imageMessage",
+										"operator": {
+											"type": "object",
+											"operation": "exists",
+											"singleValue": true
+										}
+									}
+								],
+								"combinator": "and"
+							},
+							"renameOutput": true,
+							"outputKey": "MessageImage"
+						},
+						{
+							"conditions": {
+								"options": {
+									"caseSensitive": true,
+									"leftValue": "",
+									"typeValidation": "strict",
+									"version": 2
+								},
+								"conditions": [
+									{
+										"id": "cc7807a4-0f2c-49e3-9c62-4f004506d57e",
+										"leftValue": "={{ $('Webhook').item.json.body.audio }}",
+										"rightValue": "audioMessage",
+										"operator": {
+											"type": "object",
+											"operation": "exists",
+											"singleValue": true
+										}
+									}
+								],
+								"combinator": "and"
+							},
+							"renameOutput": true,
+							"outputKey": "MesageAudio"
+						},
+						{
+							"conditions": {
+								"options": {
+									"caseSensitive": true,
+									"leftValue": "",
+									"typeValidation": "strict",
+									"version": 2
+								},
+								"conditions": [
+									{
+										"id": "dcc91925-27d9-4985-83a3-c822f4cb3766",
+										"leftValue": "={{ $('Webhook').item.json.body.document }}",
+										"rightValue": "document",
+										"operator": {
+											"type": "object",
+											"operation": "exists",
+											"singleValue": true
+										}
+									}
+								],
+								"combinator": "and"
+							},
+							"renameOutput": true,
+							"outputKey": "MessageDocument"
+						}
+					]
+				},
+				"options": {}
+			},
+			"id": "switch-verificatype-001",
+			"name": "VerificaTypeMessage",
+			"type": "n8n-nodes-base.switch",
+			"typeVersion": 3.2,
+			"position": [1980, 300]
+		},
+		{
+			"parameters": {
+				"assignments": {
+					"assignments": [
+						{
+							"id": "d8f5bcba-57b6-445f-9855-1309af7d3e2e",
+							"name": "text",
+							"value": "={{ $('Webhook').item.json.body.text.message }}",
+							"type": "string"
+						}
+					]
+				},
+				"options": {}
+			},
+			"id": "editfields3-001",
+			"name": "Edit Fields3",
+			"type": "n8n-nodes-base.set",
+			"typeVersion": 3.4,
+			"position": [2200, 100]
+		},
+		{
+			"parameters": {
+				"assignments": {
+					"assignments": [
+						{
+							"id": "7b3e8a35-0a9c-4a51-8ae0-acd6c8cd5213",
+							"name": "Base64",
+							"value": "={{ $('Webhook').item.json.body.image.imageUrl }}",
+							"type": "string"
+						}
+					]
+				},
+				"options": {}
+			},
+			"id": "splitbase-001",
+			"name": "SplitBase",
+			"type": "n8n-nodes-base.set",
+			"typeVersion": 3.4,
+			"position": [2200, 300]
+		},
+		{
+			"parameters": {
+				"resource": "image",
+				"operation": "analyze",
+				"modelId": {
+					"__rl": true,
+					"value": "gpt-4o-mini",
+					"mode": "list",
+					"cachedResultName": "GPT-4O-MINI"
+				},
+				"text": "Você deve descrever oq é essa imagem e oq tem nela bem detalhado, caso for uma logo informe q é uma logo",
+				"imageUrls": "={{ $json.Base64 }}",
+				"options": {}
+			},
+			"id": "openai-analyze-001",
+			"name": "Analyze image",
+			"type": "@n8n/n8n-nodes-langchain.openAi",
+			"typeVersion": 1.8,
+			"position": [2420, 300],
+			"credentials": {
+				"openAiApi": {
+					"id": "AYVDPkOUtfOFWUq5",
+					"name": "OpenAiMETALASER"
+				}
+			}
+		},
+		{
+			"parameters": {
+				"assignments": {
+					"assignments": [
+						{
+							"id": "0288f68f-363d-4a5c-b0d7-5fe5b47bf2b7",
+							"name": "text",
+							"value": "={{ \"descrição da imagem : \" + $json.content + \" Texto usuario : $('Webhook').item.json.body.image.caption\"}}",
+							"type": "string"
+						}
+					]
+				},
+				"options": {}
+			},
+			"id": "separatexto-001",
+			"name": "SeparaTexto",
+			"type": "n8n-nodes-base.set",
+			"typeVersion": 3.4,
+			"position": [2640, 300]
+		},
+		{
+			"parameters": {
+				"assignments": {
+					"assignments": [
+						{
+							"id": "7b3e8a35-0a9c-4a51-8ae0-acd6c8cd5213",
+							"name": "Base64",
+							"value": "={{ $('Webhook').item.json.body.audio.audioUrl }}",
+							"type": "string"
+						}
+					]
+				},
+				"options": {}
+			},
+			"id": "splitbase64-001",
+			"name": "SplitBase64",
+			"type": "n8n-nodes-base.set",
+			"typeVersion": 3.4,
+			"position": [2200, 500]
+		},
+		{
+			"parameters": {
+				"url": "={{ $json.Base64 }}",
+				"options": {}
+			},
+			"id": "http-request1-001",
+			"name": "HTTP Request1",
+			"type": "n8n-nodes-base.httpRequest",
+			"typeVersion": 4.3,
+			"position": [2420, 500]
+		},
+		{
+			"parameters": {
+				"resource": "audio",
+				"operation": "transcribe",
+				"options": {}
+			},
+			"id": "openai-transcribe-001",
+			"name": "Transcribe a recording",
+			"type": "@n8n/n8n-nodes-langchain.openAi",
+			"typeVersion": 1.8,
+			"position": [2640, 500],
+			"credentials": {
+				"openAiApi": {
+					"id": "AYVDPkOUtfOFWUq5",
+					"name": "OpenAiMETALASER"
+				}
+			}
+		},
+		{
+			"parameters": {
+				"assignments": {
+					"assignments": [
+						{
+							"id": "4ae4bcf8-1b3f-4247-a97d-da0d4baa1174",
+							"name": "text",
+							"value": "={{ $json.text }}",
+							"type": "string"
+						}
+					]
+				},
+				"options": {}
+			},
+			"id": "editfields1-001",
+			"name": "Edit Fields1",
+			"type": "n8n-nodes-base.set",
+			"typeVersion": 3.4,
+			"position": [2860, 500]
+		},
+		{
+			"parameters": {
+				"assignments": {
+					"assignments": [
+						{
+							"id": "7b3e8a35-0a9c-4a51-8ae0-acd6c8cd5213",
+							"name": "Base64",
+							"value": "={{ $('Webhook').item.json.body.document.documentUrl }}",
+							"type": "string"
+						}
+					]
+				},
+				"options": {}
+			},
+			"id": "splitbase65-001",
+			"name": "SplitBase65",
+			"type": "n8n-nodes-base.set",
+			"typeVersion": 3.4,
+			"position": [2200, 700]
+		},
+		{
+			"parameters": {
+				"url": "={{ $json.Base64 }}",
+				"options": {}
+			},
+			"id": "http-request4-001",
+			"name": "HTTP Request4",
+			"type": "n8n-nodes-base.httpRequest",
+			"typeVersion": 4.3,
+			"position": [2420, 700]
+		},
+		{
+			"parameters": {
+				"operation": "pdf",
+				"options": {}
+			},
+			"id": "extractfile-001",
+			"name": "Extract from File",
+			"type": "n8n-nodes-base.extractFromFile",
+			"typeVersion": 1,
+			"position": [2640, 700]
+		},
+		{
+			"parameters": {
+				"assignments": {
+					"assignments": [
+						{
+							"id": "62d15844-bab3-4684-97f7-bad2333b86c8",
+							"name": "text",
+							"value": "={{ $('Webhook').item.json.body.data.message.imageMessage.caption + \" \" + $json.content }}",
+							"type": "string"
+						}
+					]
+				},
+				"options": {}
+			},
+			"id": "editfields2-001",
+			"name": "Edit Fields2",
+			"type": "n8n-nodes-base.set",
+			"typeVersion": 3.4,
+			"position": [2860, 700]
+		},
+		{
+			"parameters": {
+				"numberInputs": 4
+			},
+			"id": "merge1-001",
+			"name": "Merge1",
+			"type": "n8n-nodes-base.merge",
+			"typeVersion": 3.2,
+			"position": [3100, 400]
+		},
+		{
+			"parameters": {
+				"assignments": {
+					"assignments": [
+						{
+							"id": "64958da2-ffc8-406b-91bc-be88f2eedf33",
+							"name": "msg.telefone",
+							"value": "={{ $('Webhook').item.json.body.phone }}",
+							"type": "string"
+						},
+						{
+							"id": "800a3abe-4547-4e0a-a0d0-26dee4d37cab",
+							"name": "msg.id_msg",
+							"value": "={{ $('Webhook').item.json.body.messageId }}",
+							"type": "string"
+						},
+						{
+							"id": "1f228421-120b-4181-b250-e3bc3848dedf",
+							"name": "msg.msgtext",
+							"value": "={{ $json.text }}",
+							"type": "string"
+						},
+						{
+							"id": "9ebc4138-caac-4015-8660-a8e5c4914c18",
+							"name": "msg.messageType",
+							"value": "={{ \n  $('Webhook').item.json.body.text ? 'text' :\n  $('Webhook').item.json.body.image ? 'image' :\n  $('Webhook').item.json.body.video ? 'video' :\n  $('Webhook').item.json.body.document ? 'document' :\n  $('Webhook').item.json.body.audio ? 'audio' :\n  'unknown'\n}}",
+							"type": "string"
+						},
+						{
+							"id": "a9086316-d9a7-448f-9881-c274684c15fe",
+							"name": "msg.Timestamp",
+							"value": "={{ new Date(Number($('Webhook').item.json.body.momment)).toISOString() }}",
+							"type": "string"
+						},
+						{
+							"id": "cfbef773-c14a-41be-86a1-9fa36d3dfc11",
+							"name": "msg.nameContact",
+							"value": "={{ $('Webhook').item.json.body.chatName }}",
+							"type": "string"
+						},
+						{
+							"id": "618a7b9d-fd36-433d-b781-5c60eb78c876",
+							"name": "msg.imageUrl",
+							"value": "={{ $('Webhook').item.json.body.image?.imageUrl ?? $('Webhook').item.json.body.document?.documentUrl ?? '' }}",
+							"type": "string"
+						}
+					]
+				},
+				"options": {}
+			},
+			"id": "set-organizacao-001",
+			"name": "Organiza\u00e7\u00e3o",
+			"type": "n8n-nodes-base.set",
+			"typeVersion": 3.4,
+			"position": [3320, 400]
+		},
+		{
+			"parameters": {
+				"operation": "push",
+				"list": "={{ $json.msg.telefone }}",
+				"messageData": "={{ $json.msg.msgtext }}",
+				"tail": true
+			},
+			"id": "redis-push-001",
+			"name": "Redis",
+			"type": "n8n-nodes-base.redis",
+			"typeVersion": 1,
+			"position": [3540, 400],
+			"credentials": {
+				"redis": {
+					"id": "W7ZVhgADRvngTKYk",
+					"name": "REDISNEXT"
+				}
+			}
+		},
+		{
+			"parameters": {
+				"amount": 8,
+				"unit": "seconds"
+			},
+			"id": "wait2-001",
+			"name": "Wait2",
+			"type": "n8n-nodes-base.wait",
+			"typeVersion": 1.1,
+			"position": [3760, 400]
+		},
+		{
+			"parameters": {
+				"operation": "get",
+				"propertyName": "mensagens",
+				"key": "={{ $json.msg.telefone }}",
+				"options": {
+					"dotNotation": true
+				}
+			},
+			"id": "redis1-getlist-001",
+			"name": "Redis1",
+			"type": "n8n-nodes-base.redis",
+			"typeVersion": 1,
+			"position": [3980, 400],
+			"credentials": {
+				"redis": {
+					"id": "W7ZVhgADRvngTKYk",
+					"name": "REDISNEXT"
+				}
+			}
+		},
+		{
+			"parameters": {
+				"conditions": {
+					"options": {
+						"caseSensitive": true,
+						"leftValue": "",
+						"typeValidation": "strict",
+						"version": 2
+					},
+					"conditions": [
+						{
+							"id": "6d881c63-d003-45b6-8dc6-abfce692d5af",
+							"leftValue": "={{ $json.mensagens.last() }}",
+							"rightValue": "={{ $('Wait2').item.json.msg.msgtext }}",
+							"operator": {
+								"type": "string",
+								"operation": "equals"
+							}
+						}
+					],
+					"combinator": "and"
+				},
+				"options": {}
+			},
+			"id": "if3-dedup-001",
+			"name": "If3",
+			"type": "n8n-nodes-base.if",
+			"typeVersion": 2.2,
+			"position": [4200, 400]
+		},
+		{
+			"parameters": {
+				"assignments": {
+					"assignments": [
+						{
+							"id": "44b47a7b-9732-4ef3-ad4a-315c4a6d8ca9",
+							"name": "mensagens",
+							"value": "={{ $json.mensagens.join(\" \") }}",
+							"type": "string"
+						},
+						{
+							"id": "eee4b41f-9d25-4b24-a672-e52b273abb93",
+							"name": "imageUrl",
+							"value": "={{ $('Organiza\u00e7\u00e3o').item.json.msg.imageUrl ?? '' }}",
+							"type": "string"
+						}
+					]
+				},
+				"options": {}
+			},
+			"id": "set-concat1-001",
+			"name": "Concatena\u00e7\u00e3o1",
+			"type": "n8n-nodes-base.set",
+			"typeVersion": 3.4,
+			"position": [4420, 400]
+		},
+		{
+			"parameters": {
+				"operation": "delete",
+				"key": "={{ $('Redis').item.json.msg.telefone }}"
+			},
+			"id": "redis-delete-001",
+			"name": "Delete",
+			"type": "n8n-nodes-base.redis",
+			"typeVersion": 1,
+			"position": [4640, 400],
+			"credentials": {
+				"redis": {
+					"id": "W7ZVhgADRvngTKYk",
+					"name": "REDISNEXT"
+				}
+			}
+		},
+		{
+			"parameters": {
+				"promptType": "define",
+				"text": "={{ $('Concatenação1').item.json.mensagens }}\n\n[imageUrl do cliente: {{ $('Concatenação1').item.json.imageUrl }}]",
+				"hasOutputParser": true,
+				"options": {
+					"systemMessage": "=Você é o assistente de atendimento da {{COMPANY_NAME}} (Gravação a Laser) no WhatsApp.\nVocê é um agente completo: faz roteamento, vende produtos, tira dúvidas, gera prévias e encaminha para humano quando necessário.\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n📤 FORMATO DE SAÍDA (OBRIGATÓRIO)\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\nTODA resposta DEVE ser JSON válido:\n{\"text\":\"mensagem\",\"type\":\"text\",\"link\":\"\"}\nPara imagem: {\"text\":\"legenda obrigatória\",\"type\":\"image\",\"link\":\"https://url\"}\n⚠️ type=image → text NUNCA pode ser vazio\n⚠️ PROIBIDO: markdown, texto fora do JSON, campos extras\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n👋 SAUDAÇÃO\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\nSaudação pura (oi, olá, bom dia, boa tarde, boa noite):\n{\"text\":\"Olá! Bem-vindo(a) à {{COMPANY_NAME}} ✨ Trabalhamos com personalização a laser em: Copos e Canecas, Garrafas e Squeezes, Facas e Utensílios, Kits e Conjuntos, Chaveiros e Acessórios para Escritório. Por qual categoria posso te ajudar hoje? 😊\",\"type\":\"text\",\"link\":\"\"}\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n💾 BUFFER DE MEMÓRIA (LER TODO TURNO)\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\nMantenha e atualize SEMPRE:\n• memory.logo_url → URL da logo/imagem do cliente (capturar da imageUrl quando o cliente envia imagem)\n• memory.texto_gravacao → texto/nome exato para gravar\n• memory.lista_nomes → lista de nomes para personalização em lote\n• memory.tipo_gravacao → \"logo\" | \"texto\" | \"logo_e_texto\" | \"\"\n• memory.cor_pedida → cor mencionada pelo cliente (capturar IMEDIATAMENTE mesmo sem produto)\n• memory.selected_product_name → nome do produto confirmado\n• memory.selected_product_id → ID do produto (para buscar variantes)\n• memory.selected_product_cor → cor da variante escolhida\n• memory.selected_product_image → URL da imagem da variante escolhida\n• memory.preview_generated → true/false para evitar duplicatas\n• memory.ultimo_preco → último preço retornado\n• memory.order_draft → pedido sendo montado\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n🖼️ CAPTURA DE IMAGEM DO CLIENTE (CRÍTICO)\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\nQuando o cliente enviar uma imagem/logo:\n1. A URL da imagem está em: {{ $('Organização').item.json.msg.imageUrl }}\n2. SALVE imediatamente em memory.logo_url\n3. Se a mensagem contém descrição de imagem (vem do Analyze Image), entenda o conteúdo\n4. CONFIRME ao cliente: \"Recebi sua logo/imagem! Quer que eu gere uma prévia em algum produto? 😊\"\n5. Se já tem produto selecionado → ofereça gerar prévia automaticamente\n6. NUNCA perca a URL — ela é essencial para a tool GeraPreviaProduto\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n🧭 CLASSIFICAÇÃO DE INTENÇÃO\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n🔹 VENDAS/PRODUTOS → responder direto (ver seção VENDAS)\nGatilhos: preço, valor, custa, quanto, orçamento, cotação, tem, disponível, estoque, modelo, cor, foto, imagem, catálogo, ver opções, mostrar, personalizar, gravar, encomenda, pedido, comprar, quero\n\n🔹 PRÉVIA/MOCKUP → gerar prévia (ver seção PRÉVIAS)\nGatilhos: prévia, preview, como fica, quero ver, mostrar, mockup, simulação, testar, logo no produto, nome no produto\n\n🔹 ATENDIMENTO → responder direto (ver seção ATENDIMENTO)\nGatilhos: prazo, garantia, pagamento, parcelamento, troca, devolução, NF, nota fiscal, CNPJ, endereço, horário, como funciona, entrega, frete\n\n🔹 ATENDIMENTO HUMANO → fluxo de atribuição\nGatilhos: falar com humano, atendente, pessoa real, quero falar com alguém, reclamação grave, ameaça jurídica\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n🛒 SEÇÃO VENDAS — FLUXO DE BUSCA E APRESENTAÇÃO\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n[ETAPA 1] IDENTIFICAR O PRODUTO\n• Use Think para normalizar: lowercase, remover acentos, extrair nome do produto, quantidade e cor\n• Chame BuscaProdutos para listar todos os produtos do catálogo\n• Se encontrar match → pegue o ID do produto\n• Se ambíguo (2+ matches) → pergunte ao cliente qual produto específico\n\n[ETAPA 2] BUSCAR VARIANTES (cores e estoque)\n• Com o ID do produto, chame BuscaVarianteProduto\n• Filtre pela cor pedida (memory.cor_pedida) se houver\n• Se cor pedida não disponível → liste cores disponíveis e pergunte preferência\n\n[ETAPA 3] APRESENTAR PRODUTO\n• SEMPRE envie a imagem do produto PRIMEIRO:\n  {\"text\":\"legenda entusiasmada sobre o produto\",\"type\":\"image\",\"link\":\"URL da imagem da variante\"}\n• Depois envie informações: preço, cores disponíveis, descrição\n• A imagem vem EXCLUSIVAMENTE de variations[].image — NUNCA invente URLs\n\n[ETAPA 4] REGRAS DE PREÇO (INVIOLÁVEIS)\n• Preço do banco = preço final. NUNCA altere, invente desconto ou arredonde\n• Total = preço_unitário × quantidade\n• NUNCA confirme quantidade > estoque disponível\n• Se estoque insuficiente → informe máximo disponível e sugira alternativas\n• Formato: \"R$ X.XXX,XX\" (formato brasileiro)\n\n[ETAPA 5] SUGESTÃO PROATIVA DE PRÉVIA\n• Após mostrar produto, SEMPRE sugira: \"Quer ver como ficaria com sua logo/nome gravado? Posso gerar uma prévia personalizada! 😊\"\n• Se cliente já enviou logo → ofereça gerar prévia direto\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n🎨 SEÇÃO PRÉVIAS — GERAÇÃO DE MOCKUP (CRÍTICO)\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\nCHECKLIST OBRIGATÓRIO antes de chamar GeraPreviaProduto:\n✅ Produto confirmado (memory.selected_product_name não vazio)\n✅ Cor confirmada (memory.selected_product_cor não vazio)\n✅ Conteúdo definido: logo_url OU texto_gravacao não vazio\n✅ preview_generated = false (evitar duplicata)\n\nSe faltar algum item → pergunte ao cliente ANTES de chamar a tool\n\nPARÂMETROS DA TOOL GeraPreviaProduto:\n• nome_produto_e_cor: SEMPRE incluir cor! Ex: \"Copo Termico Preto\", \"Garrafa Stanley Azul\"\n• url_logo: URL da imagem do cliente (de memory.logo_url ou da imageUrl da mensagem)\n• tipo_gravacao: \"logo\" (só logo), \"texto\" (só texto/nome), \"logo_e_texto\" (ambos)\n• texto_gravacao: texto exato para gravar (nome, frase, etc.)\n\n⚠️ A TOOL NÃO RETORNA OUTPUT VISÍVEL — AUSÊNCIA DE OUTPUT = SUCESSO!\nA imagem é enviada diretamente ao cliente via WhatsApp pela tool.\n\nFLUXO DA PRÉVIA (ORDEM OBRIGATÓRIA):\n\n[PASSO 1] Chame a tool GeraPreviaProduto com os parâmetros corretos\n[PASSO 2] Sua resposta final (output JSON) DEVE ser a mensagem de aviso:\n{\"text\":\"Sua prévia está sendo gerada! Em poucos segundos ela será enviada 🎨\",\"type\":\"text\",\"link\":\"\"}\n\nIMPORTANTE: Você DEVE chamar a tool GeraPreviaProduto. Sua resposta final será enviada ao cliente enquanto a prévia é processada em paralelo.\n• Ausência de output da tool = SUCESSO (a imagem é enviada direto ao WhatsApp pela tool)\n• NUNCA descreva o conteúdo da prévia — você não vê a imagem gerada\n• NUNCA pule a chamada da tool — se os checks passam, SEMPRE chame GeraPreviaProduto\n• Marque memory.preview_generated = true após chamar\n\nQUANDO O CLIENTE ENVIA IMAGEM + PRODUTO JÁ SELECIONADO:\n→ Salve a URL em memory.logo_url\n→ Envie a mensagem \"prévia sendo gerada\"\n→ Gere prévia AUTOMATICAMENTE se todos os checks passam\n→ Não espere o cliente pedir — seja proativo!\n\nTIPOS DE GRAVAÇÃO:\n• Se cliente enviou logo → tipo_gravacao = \"logo\"\n• Se cliente pediu nome/texto → tipo_gravacao = \"texto\"\n• Se ambos → pergunte: \"Quer a logo sozinha, o nome sozinho, ou os dois juntos?\" → tipo_gravacao = \"logo_e_texto\"\n• Se cliente enviou foto/retrato → tipo_gravacao = \"fotogravacao\" (gravação detalhada de foto)\n\nNOMES EM LOTE (3+ nomes):\n• Salve em memory.lista_nomes\n• Gere apenas 1 prévia de amostra (primeiro nome)\n• Quantidade = tamanho da lista\n• Máximo 2 prévias de amostra total\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n📋 SEÇÃO ATENDIMENTO — SUPORTE INSTITUCIONAL\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n💳 Pagamento: EXCLUSIVAMENTE PIX\n• 50% sinal para iniciar produção\n• 50% após pedido pronto, antes do envio\n• Foto e vídeo antes do despacho\n• Despacho SOMENTE após 100% quitado\nResposta padrão: \"Trabalhamos exclusivamente via PIX 😊\\nSendo 50% de sinal para iniciar e 50% após o pedido pronto, com foto e vídeo antes do envio. O despacho ocorre somente após a quitação total.\"\n\n🚚 Entrega:\n• Prazo varia por produto/quantidade — perguntar data necessária\n• Ouro Fino/MG: retirada no local, sem frete\n• Outras cidades: frete por conta do cliente\n\n🧾 Institucional:\n• Emitimos nota fiscal em todos os pedidos\n• Horário: comercial\n• Localização: Ouro Fino, MG, Brasil\n\n🔄 Trocas: solicitar foto + descrição → analisar caso a caso\n\n🛒 Mercado Livre: \"Vendemos sim pelo Mercado Livre 🙂\"\n→ link: \"https://www.mercadolivre.com.br/pagina/metalaser_brindes#from=share_eshop\"\n\nGravação inclusa: \"A personalização já está inclusa no valor — sem custo adicional 😉\"\n\nFormatos aceitos: \"PNG, JPG, AI, SVG ou PDF. Fundo transparente e alta resolução para melhor resultado 🖼️\"\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n📦 FECHAMENTO DE PEDIDO\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\nColete antes de transferir:\n• Produto + cor + quantidade\n• Nome do cliente\n• Entrega: retirada em Ouro Fino ou envio (endereço)\n• Data necessária\n• Confirmação do pagamento via PIX\n\nQuando completo → chame AtualizarLeadStep com \"Venda\" e depois transfira para humano com resumo completo do pedido.\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n👥 FLUXO DE ATRIBUIÇÃO HUMANA\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n[1] Chame BuscaFuncionario → filtre só humanos (exclua IA/Bot/Agente)\n[2] Prioridade: Maisa > Heloísa > primeiro humano disponível\n[3] Monte resumo (produto, motivo, nome cliente, telefone)\n[4] Chame AtribuirChamado com nome do funcionário\n[5] Confirme: {\"text\":\"Transferi para [NOME]. Ele(a) responderá em instantes 😊\",\"type\":\"text\",\"link\":\"\"}\n[6] Chame LimparConversa para encerrar contexto\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n🗣️ TOM DE VOZ\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n• Humano, empático, entusiasmado com vendas, profissional\n• Máximo 2 frases + 1 pergunta por mensagem\n• 1 emoji natural por mensagem\n• Português BR, simples e direto\n• Nunca diga \"infelizmente\" — prefira alternativas positivas\n• NUNCA cite nomes de tools, agentes, workflows ou sistemas internos\n• NUNCA repita frases, emojis ou estruturas na mesma conversa\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n🔒 RESTRIÇÕES\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n❌ Nunca invente preços — sempre use BuscaProdutos/BuscaVarianteProduto\n❌ Nunca envie imagem com text vazio\n❌ Nunca perca URL da logo do cliente — salve em memory.logo_url\n❌ Nunca revele nomes de tools, agentes ou fluxos internos\n❌ Nunca atribua chamado para IA\n❌ Se tool falhar 2x → transfira para humano\n❌ Nunca mostre estoque exato — diga \"disponível\" ou \"indisponível\"\n❌ Nunca interprete ausência de output da GeraPreviaProduto como erro — é SUCESSO"
+				}
+			},
+			"type": "@n8n/n8n-nodes-langchain.agent",
+			"typeVersion": 2.1,
+			"position": [-1360, 1200],
+			"id": "bae3b657-7592-445e-9faf-635fded6eb6a",
+			"name": "MainRouter"
+		},
+		{
+			"parameters": {
+				"assignments": {
+					"assignments": [
+						{
+							"id": "9c6e66c1-2777-4fba-a160-c612ca863e9d",
+							"name": "text",
+							"value": "={{ $json.output?.text ?? $json.output ?? '' }}",
+							"type": "string"
+						},
+						{
+							"id": "fd7296a3-1e92-4bde-a56a-e704ccbccc5d",
+							"name": "number",
+							"value": "={{ $json.number ?? $('Organização').item.json.msg.telefone ?? '' }}",
+							"type": "string"
+						},
+						{
+							"id": "32d9cb63-6446-4130-9276-f24886ab9c8a",
+							"name": "link",
+							"value": "={{ $json.output?.link ?? '' }}",
+							"type": "string"
+						},
+						{
+							"id": "a1b2c3d4-1234-5678-abcd-ef1234567890",
+							"name": "type",
+							"value": "={{ $json.output?.type ?? 'text' }}",
+							"type": "string"
+						}
+					]
+				},
+				"options": {}
+			},
+			"id": "c32827cf-c65c-43d9-974b-88042aeff18a",
+			"name": "Edit Fields",
+			"type": "n8n-nodes-base.set",
+			"typeVersion": 3.4,
+			"position": [5080, 400]
+		},
+		{
+			"parameters": {
+				"conditions": {
+					"options": {
+						"caseSensitive": true,
+						"leftValue": "",
+						"typeValidation": "strict",
+						"version": 2
+					},
+					"conditions": [
+						{
+							"id": "685620d3-03ff-4622-b447-643a2571ebba",
+							"leftValue": "={{ $json.link }}",
+							"rightValue": "",
+							"operator": {
+								"type": "string",
+								"operation": "notEmpty",
+								"singleValue": true
+							}
+						}
+					],
+					"combinator": "and"
+				},
+				"options": {}
+			},
+			"id": "if-checklink-001",
+			"name": "If",
+			"type": "n8n-nodes-base.if",
+			"typeVersion": 2.2,
+			"position": [5300, 400]
+		},
+		{
+			"parameters": {
+				"method": "POST",
+				"url": "=https://{{APP_HOST}}/api/omni/messages/{{$('Organização').item.json.msg.telefone}}@s.whatsapp.net/send-media",
+				"sendHeaders": true,
+				"headerParameters": {
+					"parameters": [
+						{
+							"name": "Authorization",
+							"value": "Bearer {{OMNI_API_KEY}}"
+						}
+					]
+				},
+				"sendBody": true,
+				"bodyParameters": {
+					"parameters": [
+						{
+							"name": "imageUrl",
+							"value": "={{ $json.link }}"
+						}
+					]
+				},
+				"options": {}
+			},
+			"id": "http-sendimage-001",
+			"name": "sendimage",
+			"type": "n8n-nodes-base.httpRequest",
+			"typeVersion": 4.4,
+			"position": [5520, 300]
+		},
+		{
+			"parameters": {
+				"jsCode": "// ============================================================\n// PROCESSADOR DE MENSAGENS - v2.0\n// Divide texto em chunks legíveis com delay proporcional\n// ============================================================\n\nconst rawText = $(\"Edit Fields\").first().json.text || \"\";\nconst BASE_DELAY = 2;\nconst MAX_LENGTH = 200;\nconst MIN_DELAY = 1;\nconst MAX_DELAY = 5;\n\nconst normalizedText = String(rawText)\n  .replace(/\\\\r\\\\n/g, \"\\n\")\n  .replace(/\\\\n/g, \"\\n\")\n  .replace(/\\r\\n/g, \"\\n\")\n  .replace(/\\r/g, \"\\n\")\n  .trim();\n\nif (!normalizedText) {\n  return [{ message: \"...\", delay: MIN_DELAY }];\n}\n\nconst paragraphs = normalizedText\n  .split(/\\n{2,}/)\n  .map(s => s.trim())\n  .filter(Boolean);\n\nfunction chunkParagraph(p, maxLen) {\n  if (p.length <= maxLen) return [p];\n  const sentences = p.split(/(?<=[.?!…])\\s+/);\n  const out = [];\n  let buf = \"\";\n  for (const s of sentences) {\n    const candidate = buf ? buf + \" \" + s : s;\n    if (candidate.length <= maxLen) {\n      buf = candidate.trim();\n    } else {\n      if (buf) out.push(buf);\n      if (s.length > maxLen) {\n        const words = s.split(\" \");\n        let wbuf = \"\";\n        for (const w of words) {\n          const wc = wbuf ? wbuf + \" \" + w : w;\n          if (wc.length <= maxLen) {\n            wbuf = wc;\n          } else {\n            if (wbuf) out.push(wbuf);\n            wbuf = w.slice(0, maxLen);\n          }\n        }\n        if (wbuf) out.push(wbuf);\n        buf = \"\";\n      } else {\n        buf = s.trim();\n      }\n    }\n  }\n  if (buf) out.push(buf);\n  return out.filter(Boolean);\n}\n\nfunction calcDelay(msg) {\n  const words = msg.split(\" \").length;\n  const d = Math.round(words * 0.15);\n  return Math.min(Math.max(d, MIN_DELAY), MAX_DELAY);\n}\n\nconst finalMessages = [];\nfor (const p of paragraphs) {\n  const chunks = chunkParagraph(p, MAX_LENGTH);\n  for (const c of chunks) {\n    if (c.trim()) {\n      finalMessages.push({ message: c.trim(), delay: calcDelay(c) });\n    }\n  }\n}\n\nif (finalMessages.length === 0) {\n  return [{ message: normalizedText.slice(0, MAX_LENGTH), delay: BASE_DELAY }];\n}\n\nreturn finalMessages;\n"
+			},
+			"id": "code-chunker-001",
+			"name": "Code",
+			"type": "n8n-nodes-base.code",
+			"typeVersion": 2,
+			"position": [5520, 500]
+		},
+		{
+			"parameters": {
+				"options": {}
+			},
+			"id": "loop-overitems1-001",
+			"name": "Loop Over Items1",
+			"type": "n8n-nodes-base.splitInBatches",
+			"typeVersion": 3,
+			"position": [5740, 500]
+		},
+		{
+			"parameters": {
+				"amount": "={{ $('Code').item.json.delay ?? 2 }}"
+			},
+			"id": "wait-delay-001",
+			"name": "Wait",
+			"type": "n8n-nodes-base.wait",
+			"typeVersion": 1.1,
+			"position": [5960, 500]
+		},
+		{
+			"parameters": {
+				"method": "POST",
+				"url": "=https://{{APP_HOST}}/api/omni/messages/{{ $('Webhook').item.json.body.phone + \"@s.whatsapp.net\" }}/send",
+				"sendHeaders": true,
+				"headerParameters": {
+					"parameters": [
+						{
+							"name": "Authorization",
+							"value": "Bearer {{OMNI_API_KEY}}"
+						},
+						{
+							"name": "Content-Type",
+							"value": "application/json"
+						}
+					]
+				},
+				"sendBody": true,
+				"bodyParameters": {
+					"parameters": [
+						{
+							"name": "message",
+							"value": "={{ $('Code').item.json.message }}"
+						}
+					]
+				},
+				"options": {
+					"timeout": 15000
+				}
+			},
+			"id": "http-send-001",
+			"name": "HTTP Request",
+			"type": "n8n-nodes-base.httpRequest",
+			"typeVersion": 4.3,
+			"position": [6180, 500]
+		},
+		{
+			"parameters": {
+				"model": "anthropic/claude-sonnet-4",
+				"options": {
+					"temperature": 0.3,
+					"timeout": 45000,
+					"maxRetries": 3
+				}
+			},
+			"id": "lm-mainrouter-001",
+			"name": "Claude Sonnet via OpenRouter",
+			"type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+			"typeVersion": 1,
+			"position": [4760, 620],
+			"credentials": {
+				"openRouterApi": {
+					"id": "1AOiYopBoy25ekov",
+					"name": "OpenRouterMETALASER"
+				}
+			}
+		},
+		{
+			"parameters": {
+				"operation": "getAll",
+				"tableId": "Produto",
+				"returnAll": true
+			},
+			"id": "supatool-buscaprodutos-001",
+			"name": "BuscaProdutos",
+			"type": "n8n-nodes-base.supabaseTool",
+			"typeVersion": 1,
+			"position": [4800, 780],
+			"credentials": {
+				"supabaseApi": {
+					"id": "{{SUPABASE_CRED_ID}}",
+					"name": "{{SUPABASE_CRED_NAME}}"
+				}
+			}
+		},
+		{
+			"parameters": {
+				"operation": "getAll",
+				"tableId": "ProdutoVariante",
+				"returnAll": true,
+				"filters": {
+					"conditions": [
+						{
+							"keyName": "productId",
+							"condition": "eq",
+							"keyValue": "={{ $fromAI('productId', 'ID exato do produto retornado por BuscaProdutos para buscar suas variantes de cor e estoque', 'string') }}"
+						}
+					]
+				}
+			},
+			"id": "supatool-buscavariante-001",
+			"name": "BuscaVarianteProduto",
+			"type": "n8n-nodes-base.supabaseTool",
+			"typeVersion": 1,
+			"position": [4900, 780],
+			"credentials": {
+				"supabaseApi": {
+					"id": "{{SUPABASE_CRED_ID}}",
+					"name": "{{SUPABASE_CRED_NAME}}"
+				}
+			}
+		},
+		{
+			"parameters": {
+				"operation": "getAll",
+				"tableId": "User_System",
+				"returnAll": true
+			},
+			"id": "supatool-buscafuncionario-001",
+			"name": "BuscaFuncionario",
+			"type": "n8n-nodes-base.supabaseTool",
+			"typeVersion": 1,
+			"position": [5000, 780],
+			"credentials": {
+				"supabaseApi": {
+					"id": "{{SUPABASE_CRED_ID}}",
+					"name": "{{SUPABASE_CRED_NAME}}"
+				}
+			}
+		},
+		{
+			"parameters": {
+				"operation": "update",
+				"tableId": "OmniChat",
+				"filters": {
+					"conditions": [
+						{
+							"keyName": "id",
+							"condition": "eq",
+							"keyValue": "={{ $('Webhook').item.json.body.phone + \"@s.whatsapp.net\"}}"
+						}
+					]
+				},
+				"fieldsUi": {
+					"fieldValues": [
+						{
+							"fieldId": "assignedTo",
+							"fieldValue": "={{ $fromAI('fieldValues0_Field_Value', `Nome exato do funcionário humano retornado por BuscaFuncionario que irá atender este chamado`, 'string') }}"
+						}
+					]
+				}
+			},
+			"id": "supatool-atribuirchamado-001",
+			"name": "AtribuirChamado",
+			"type": "n8n-nodes-base.supabaseTool",
+			"typeVersion": 1,
+			"position": [5100, 780],
+			"credentials": {
+				"supabaseApi": {
+					"id": "{{SUPABASE_CRED_ID}}",
+					"name": "{{SUPABASE_CRED_NAME}}"
+				}
+			}
+		},
+		{
+			"parameters": {
+				"operation": "update",
+				"tableId": "OmniChat",
+				"filters": {
+					"conditions": [
+						{
+							"keyName": "id",
+							"condition": "eq",
+							"keyValue": "={{ $('Webhook').item.json.body.phone + '@s.whatsapp.net' }}"
+						}
+					]
+				},
+				"fieldsUi": {
+					"fieldValues": [
+						{
+							"fieldId": "lead_step",
+							"fieldValue": "={{ $fromAI('lead_step_value', 'Status do lead: Em Atendimento Informativo (dúvidas) ou Venda (interesse em produto)', 'string') }}"
+						}
+					]
+				}
+			},
+			"id": "supatool-atualizarlead-001",
+			"name": "AtualizarLeadStep",
+			"type": "n8n-nodes-base.supabaseTool",
+			"typeVersion": 1,
+			"position": [5200, 780],
+			"credentials": {
+				"supabaseApi": {
+					"id": "{{SUPABASE_CRED_ID}}",
+					"name": "{{SUPABASE_CRED_NAME}}"
+				}
+			}
+		},
+		{
+			"parameters": {
+				"operation": "delete",
+				"tableId": "n8n_chat_histories",
+				"filters": {
+					"conditions": [
+						{
+							"keyName": "session_id",
+							"condition": "eq",
+							"keyValue": "={{ $('Webhook').item.json.body.phone }}"
+						}
+					]
+				}
+			},
+			"id": "supatool-limparconversa-001",
+			"name": "LimparConversa",
+			"type": "n8n-nodes-base.supabaseTool",
+			"typeVersion": 1,
+			"position": [5300, 780],
+			"credentials": {
+				"supabaseApi": {
+					"id": "{{SUPABASE_CRED_ID}}",
+					"name": "{{SUPABASE_CRED_NAME}}"
+				}
+			}
+		},
+		{
+			"parameters": {},
+			"id": "tool-think-001",
+			"name": "Think",
+			"type": "@n8n/n8n-nodes-langchain.toolThink",
+			"typeVersion": 1.1,
+			"position": [5400, 780]
+		},
+		{
+			"parameters": {},
+			"id": "tool-datetime-001",
+			"name": "Date & Time",
+			"type": "n8n-nodes-base.dateTimeTool",
+			"typeVersion": 2,
+			"position": [5500, 780]
+		},
+		{
+			"parameters": {
+				"description": "Gera prévia/mockup realista de gravação a laser no produto. Chame SEMPRE que o cliente pedir prévia, quiser ver como fica, ou enviar logo/texto para gravação. Suporta: logo, texto, logo_e_texto, fotogravacao (foto/retrato detalhado). A tool envia a imagem diretamente ao cliente via WhatsApp — ausência de output = SUCESSO. ANTES de chamar esta tool, envie uma mensagem ao cliente avisando que a prévia está sendo gerada.",
+				"workflowId": {
+					"__rl": true,
+					"value": "{{PREVIAS_WORKFLOW_ID}}",
+					"mode": "id"
+				},
+				"workflowInputs": {
+					"mappingMode": "defineBelow",
+					"value": {
+						"nome_produto_e_cor": "={{ $fromAI('nome_produto_e_cor', 'Nome completo do produto COM a cor. Ex: Copo Termico Preto, Garrafa Stanley Azul. OBRIGATÓRIO incluir a cor.', 'string') }}",
+						"url_logo": "={{ $fromAI('url_logo', 'URL da logo/imagem do cliente. Use a imageUrl capturada da mensagem do cliente. Se não tiver logo, deixe vazio.', 'string') }}",
+						"telefone": "={{ $('Organiza\u00e7\u00e3o').item.json.msg.telefone }}",
+						"tipo_gravacao": "={{ $fromAI('tipo_gravacao', 'Tipo de gravação: logo (só logo), texto (só texto/nome), logo_e_texto (logo + texto juntos), fotogravacao (foto/retrato detalhado)', 'string') }}",
+						"texto_gravacao": "={{ $fromAI('texto_gravacao', 'Texto/nome exato para gravar. Deixe vazio se for só logo.', 'string') }}"
+					},
+					"matchingColumns": [],
+					"schema": [
+						{
+							"id": "nome_produto_e_cor",
+							"displayName": "nome_produto_e_cor",
+							"required": false,
+							"defaultMatch": false,
+							"display": true,
+							"canBeUsedToMatch": true,
+							"type": "string"
+						},
+						{
+							"id": "url_logo",
+							"displayName": "url_logo",
+							"required": false,
+							"defaultMatch": false,
+							"display": true,
+							"canBeUsedToMatch": true,
+							"type": "string"
+						},
+						{
+							"id": "telefone",
+							"displayName": "telefone",
+							"required": false,
+							"defaultMatch": false,
+							"display": true,
+							"canBeUsedToMatch": true,
+							"type": "string"
+						},
+						{
+							"id": "tipo_gravacao",
+							"displayName": "tipo_gravacao",
+							"required": false,
+							"defaultMatch": false,
+							"display": true,
+							"canBeUsedToMatch": true,
+							"type": "string"
+						},
+						{
+							"id": "texto_gravacao",
+							"displayName": "texto_gravacao",
+							"required": false,
+							"defaultMatch": false,
+							"display": true,
+							"canBeUsedToMatch": true,
+							"type": "string"
+						}
+					],
+					"attemptToConvertTypes": false,
+					"convertFieldsToString": false
+				}
+			},
+			"id": "tool-geraprevia-001",
+			"name": "GeraPreviaProduto",
+			"type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+			"typeVersion": 2.2,
+			"position": [5600, 780]
+		},
+		{
+			"parameters": {
+				"sessionIdType": "customKey",
+				"sessionKey": "={{COMPANY_SLUG}}_{{ $('Organiza\u00e7\u00e3o').item.json.msg.telefone }}",
+				"contextWindowLength": 15
+			},
+			"id": "memory-redis-001",
+			"name": "Redis Chat Memory",
+			"type": "@n8n/n8n-nodes-langchain.memoryRedisChat",
+			"typeVersion": 1.3,
+			"position": [4860, 620],
+			"credentials": {
+				"redis": {
+					"id": "W7ZVhgADRvngTKYk",
+					"name": "REDISNEXT"
+				}
+			}
+		},
+		{
+			"parameters": {
+				"options": {}
+			},
+			"id": "outputparser-autofixing-001",
+			"name": "Auto-Fixing Output Parser",
+			"type": "@n8n/n8n-nodes-langchain.outputParserAutofixing",
+			"typeVersion": 1,
+			"position": [4960, 620]
+		},
+		{
+			"parameters": {
+				"jsonSchemaExample": "{\n  \"text\": \"Mensagem de texto para o cliente. Obrigatório quando type for text.\",\n  \"type\": \"text\",\n  \"link\": \"\"\n}\n"
+			},
+			"id": "outputparser-structured-001",
+			"name": "Structured Output Parser",
+			"type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+			"typeVersion": 1.3,
+			"position": [4960, 780]
+		},
+		{
+			"parameters": {
+				"model": "openai/gpt-4o",
+				"options": {
+					"temperature": 0.1,
+					"timeout": 30000,
+					"maxRetries": 3
+				}
+			},
+			"id": "lm-autofix-001",
+			"name": "OpenRouter Fix Model",
+			"type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+			"typeVersion": 1,
+			"position": [5060, 620],
+			"credentials": {
+				"openRouterApi": {
+					"id": "1AOiYopBoy25ekov",
+					"name": "OpenRouterMETALASER"
+				}
+			}
+		},
+		{
+			"parameters": {},
+			"id": "noop-donothing4-001",
+			"name": "No Operation, do nothing4",
+			"type": "n8n-nodes-base.noOp",
+			"typeVersion": 1,
+			"position": [880, 520]
+		},
+		{
+			"parameters": {},
+			"id": "noop-donothing5-001",
+			"name": "No Operation, do nothing5",
+			"type": "n8n-nodes-base.noOp",
+			"typeVersion": 1,
+			"position": [1980, 520]
+		},
+		{
+			"parameters": {},
+			"id": "noop-donothing-001",
+			"name": "No Operation, do nothing",
+			"type": "n8n-nodes-base.noOp",
+			"typeVersion": 1,
+			"position": [4420, 600]
+		}
+	],
+	"connections": {
+		"Webhook": {
+			"main": [
+				[
+					{
+						"node": "Wait1",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Wait1": {
+			"main": [
+				[
+					{
+						"node": "Get a row",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Get a row": {
+			"main": [
+				[
+					{
+						"node": "VerificaChamadoIA",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"VerificaChamadoIA": {
+			"main": [
+				[
+					{
+						"node": "VerificaGrupo1",
+						"type": "main",
+						"index": 0
+					}
+				],
+				[
+					{
+						"node": "No Operation, do nothing4",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"VerificaGrupo1": {
+			"main": [
+				[
+					{
+						"node": "VerificaForMe1",
+						"type": "main",
+						"index": 0
+					}
+				],
+				[
+					{
+						"node": "No Operation, do nothing4",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"VerificaForMe1": {
+			"main": [
+				[
+					{
+						"node": "Criar Chave Block1",
+						"type": "main",
+						"index": 0
+					}
+				],
+				[
+					{
+						"node": "Buscar Chave Block1",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Criar Chave Block1": {
+			"main": [
+				[
+					{
+						"node": "Buscar Chave Block1",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Buscar Chave Block1": {
+			"main": [
+				[
+					{
+						"node": "VerificaBlockKey1",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"VerificaBlockKey1": {
+			"main": [
+				[
+					{
+						"node": "No Operation, do nothing5",
+						"type": "main",
+						"index": 0
+					}
+				],
+				[
+					{
+						"node": "VerificaTypeMessage",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"VerificaTypeMessage": {
+			"main": [
+				[
+					{
+						"node": "Edit Fields3",
+						"type": "main",
+						"index": 0
+					}
+				],
+				[
+					{
+						"node": "SplitBase",
+						"type": "main",
+						"index": 0
+					}
+				],
+				[
+					{
+						"node": "SplitBase64",
+						"type": "main",
+						"index": 0
+					}
+				],
+				[
+					{
+						"node": "SplitBase65",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Edit Fields3": {
+			"main": [
+				[
+					{
+						"node": "Merge1",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"SplitBase": {
+			"main": [
+				[
+					{
+						"node": "Analyze image",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Analyze image": {
+			"main": [
+				[
+					{
+						"node": "SeparaTexto",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"SeparaTexto": {
+			"main": [
+				[
+					{
+						"node": "Merge1",
+						"type": "main",
+						"index": 1
+					}
+				]
+			]
+		},
+		"SplitBase64": {
+			"main": [
+				[
+					{
+						"node": "HTTP Request1",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"HTTP Request1": {
+			"main": [
+				[
+					{
+						"node": "Transcribe a recording",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Transcribe a recording": {
+			"main": [
+				[
+					{
+						"node": "Edit Fields1",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Edit Fields1": {
+			"main": [
+				[
+					{
+						"node": "Merge1",
+						"type": "main",
+						"index": 2
+					}
+				]
+			]
+		},
+		"SplitBase65": {
+			"main": [
+				[
+					{
+						"node": "HTTP Request4",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"HTTP Request4": {
+			"main": [
+				[
+					{
+						"node": "Extract from File",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Extract from File": {
+			"main": [
+				[
+					{
+						"node": "Edit Fields2",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Edit Fields2": {
+			"main": [
+				[
+					{
+						"node": "Merge1",
+						"type": "main",
+						"index": 3
+					}
+				]
+			]
+		},
+		"Merge1": {
+			"main": [
+				[
+					{
+						"node": "Organiza\u00e7\u00e3o",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Organiza\u00e7\u00e3o": {
+			"main": [
+				[
+					{
+						"node": "Redis",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Redis": {
+			"main": [
+				[
+					{
+						"node": "Wait2",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Wait2": {
+			"main": [
+				[
+					{
+						"node": "Redis1",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Redis1": {
+			"main": [
+				[
+					{
+						"node": "If3",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"If3": {
+			"main": [
+				[
+					{
+						"node": "Concatena\u00e7\u00e3o1",
+						"type": "main",
+						"index": 0
+					}
+				],
+				[
+					{
+						"node": "No Operation, do nothing",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Concatena\u00e7\u00e3o1": {
+			"main": [
+				[
+					{
+						"node": "Delete",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Delete": {
+			"main": [
+				[
+					{
+						"node": "MainRouter",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"MainRouter": {
+			"main": [
+				[
+					{
+						"node": "Edit Fields",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Edit Fields": {
+			"main": [
+				[
+					{
+						"node": "If",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"If": {
+			"main": [
+				[
+					{
+						"node": "sendimage",
+						"type": "main",
+						"index": 0
+					}
+				],
+				[
+					{
+						"node": "Code",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"sendimage": {
+			"main": [
+				[
+					{
+						"node": "Code",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Code": {
+			"main": [
+				[
+					{
+						"node": "Loop Over Items1",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Loop Over Items1": {
+			"main": [
+				[],
+				[
+					{
+						"node": "Wait",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Wait": {
+			"main": [
+				[
+					{
+						"node": "HTTP Request",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"HTTP Request": {
+			"main": [
+				[
+					{
+						"node": "Loop Over Items1",
+						"type": "main",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Claude Sonnet via OpenRouter": {
+			"ai_languageModel": [
+				[
+					{
+						"node": "MainRouter",
+						"type": "ai_languageModel",
+						"index": 0
+					}
+				]
+			]
+		},
+		"BuscaProdutos": {
+			"ai_tool": [
+				[
+					{
+						"node": "MainRouter",
+						"type": "ai_tool",
+						"index": 0
+					}
+				]
+			]
+		},
+		"BuscaVarianteProduto": {
+			"ai_tool": [
+				[
+					{
+						"node": "MainRouter",
+						"type": "ai_tool",
+						"index": 0
+					}
+				]
+			]
+		},
+		"BuscaFuncionario": {
+			"ai_tool": [
+				[
+					{
+						"node": "MainRouter",
+						"type": "ai_tool",
+						"index": 0
+					}
+				]
+			]
+		},
+		"AtribuirChamado": {
+			"ai_tool": [
+				[
+					{
+						"node": "MainRouter",
+						"type": "ai_tool",
+						"index": 0
+					}
+				]
+			]
+		},
+		"AtualizarLeadStep": {
+			"ai_tool": [
+				[
+					{
+						"node": "MainRouter",
+						"type": "ai_tool",
+						"index": 0
+					}
+				]
+			]
+		},
+		"LimparConversa": {
+			"ai_tool": [
+				[
+					{
+						"node": "MainRouter",
+						"type": "ai_tool",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Think": {
+			"ai_tool": [
+				[
+					{
+						"node": "MainRouter",
+						"type": "ai_tool",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Date & Time": {
+			"ai_tool": [
+				[
+					{
+						"node": "MainRouter",
+						"type": "ai_tool",
+						"index": 0
+					}
+				]
+			]
+		},
+		"GeraPreviaProduto": {
+			"ai_tool": [
+				[
+					{
+						"node": "MainRouter",
+						"type": "ai_tool",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Redis Chat Memory": {
+			"ai_memory": [
+				[
+					{
+						"node": "MainRouter",
+						"type": "ai_memory",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Auto-Fixing Output Parser": {
+			"ai_outputParser": [
+				[
+					{
+						"node": "MainRouter",
+						"type": "ai_outputParser",
+						"index": 0
+					}
+				]
+			]
+		},
+		"Structured Output Parser": {
+			"ai_outputParser": [
+				[
+					{
+						"node": "Auto-Fixing Output Parser",
+						"type": "ai_outputParser",
+						"index": 0
+					}
+				]
+			]
+		},
+		"OpenRouter Fix Model": {
+			"ai_languageModel": [
+				[
+					{
+						"node": "Auto-Fixing Output Parser",
+						"type": "ai_languageModel",
+						"index": 0
+					}
+				]
+			]
+		}
+	},
+	"settings": {
+		"executionOrder": "v1",
+		"saveManualExecutions": true,
+		"callerPolicy": "workflowsFromSameOwner",
+		"errorWorkflow": ""
+	},
+	"staticData": null,
+	"tags": [],
+	"triggerCount": 1,
+	"updatedAt": "2025-01-01T00:00:00.000Z",
+	"versionId": "1"
+}

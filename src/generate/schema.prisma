@@ -1,0 +1,417 @@
+generator client {
+  provider      = "prisma-client-js"
+  output        = "../src/generate"
+  binaryTargets = ["native", "rhel-openssl-3.0.x", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model loginUser {
+  id          String    @id @default(uuid())
+  nome        String
+  email       String    @unique
+  cargo       String
+  senha       String
+  ativo       Boolean
+  dataCriacao DateTime?
+}
+
+model Banco_Previas {
+  id           String @id @default(uuid())
+  nome_produto String
+  imagem       String
+  categoria    String
+  tipo_imagem  String
+}
+
+model User_System {
+  id                            String    @id @default(uuid())
+  email                         String    @unique
+  nome                          String
+  cargo                         String
+  senha                         String
+  ativo                         Boolean
+  data_criacao                  DateTime?
+  data_edicao                   DateTime?
+  permissoes                    Json
+  // Controle de acesso ao sistema
+  janelaAcessoInicio            String? // formato HH:mm
+  janelaAcessoFim               String? // formato HH:mm
+  bloqueadoAte                  DateTime?
+  forcarLogout                  Boolean?  @default(false)
+  // Configurações de email
+  email_pessoal                 String? // Email pessoal para receber notificações
+  email_notificacoes            Boolean?  @default(false) // Habilitar notificações gerais por email
+  email_notificacoes_pagamentos Boolean?  @default(false) // Habilitar notificações de pagamentos agendados
+}
+
+model ProdutoVariante {
+  id            String  @id @default(uuid())
+  cor           String
+  quantidade    Int
+  image         String? // No Prisma é 'image', no DB também é 'image'
+  sku           String?
+  productId     String
+  custo_materia Float?
+
+  produto Produto @relation(fields: [productId], references: [id])
+}
+
+model Produto {
+  id               String               @id @default(uuid()) @map("id_produt") // No Prisma é 'id', no DB é 'id_produto'
+  nome             String
+  categoria        String?
+  preco            Float?
+  fornecedor       String?
+  data_entrada     DateTime?            @map("data_entrada") // No Prisma é 'data_entrada', no DB também é 'data_entrada'
+  image            String? // No Prisma é 'image', no DB também é 'image'
+  variacoes        ProdutoVariante[]
+  precosQuantidade PrecoPorQuantidade[]
+  estoquesLoja     EstoqueLoja[]         // Estoque consolidado por loja
+}
+
+// Tabela de preços escalonados por quantidade
+model PrecoPorQuantidade {
+  id            String   @id @default(uuid())
+  produtoId     String
+  quantidadeMin Int // Quantidade mínima para aplicar esse preço
+  quantidadeMax Int? // Quantidade máxima (null = sem limite, "ou mais")
+  preco         Float // Preço unitário para essa faixa de quantidade
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  produto Produto @relation(fields: [produtoId], references: [id], onDelete: Cascade)
+
+  @@index([produtoId])
+  @@index([quantidadeMin])
+}
+
+model Pedido {
+  id            String  @id @default(uuid()) @map("pedido_id")
+  identificador BigInt? @unique
+
+  data_pedido        DateTime
+  data_conclusao     DateTime?
+  data_edicao        DateTime?
+  status             String
+  total              Decimal
+  total_custo        Decimal?
+  logo               String[]
+  logo_raw           String[]
+  item               Json
+  cliente_infos      Json
+  statusPagamento    String?
+  etiqueta           String?
+  descricao          String?
+  nomesLista         String[]  @default([]) // Add this line
+  previas            String[]  @default([]) // Add this line
+  arquivos           String[]  @default([]) // Arquivos diversos do pedido (jpeg, png, svg, pdf, etc)
+  ParametroVenda     String?
+  impressao_etiqueta Boolean?
+  criadoPor          String?
+  vendidoPor         String?
+  metricas           Json?
+  total_bruto        Decimal?
+  realizado_por      String?
+  tipo_maquina       String?
+  custo_dtf_UV       Decimal?
+  editado_por        String?
+  editado_acao       String?
+  pedido_futuro      Boolean?  @default(false)
+  data_entrega       DateTime?
+
+  externalReference String? @unique
+
+  // Campos para leitura de código de barras (bipagem)
+  codigo_barras String? // Código de barras da etiqueta
+  bipado        Boolean?  @default(false) // Se foi escaneado/bipado
+  data_bipagem  DateTime? // Data/hora da bipagem
+  bipado_por    String? // Quem realizou a bipagem
+
+  @@index([bipado]) // Índice para filtrar pedidos bipados/não bipados
+  @@index([codigo_barras]) // Índice para busca rápida por código de barras
+}
+
+model Perdas {
+  id          String   @id @default(uuid()) @map("perda_id")
+  produtoId   String
+  quantidade  Int
+  image       String
+  motivo      String
+  responsavel String
+  dataPerda   DateTime
+  descricao   String
+  valorTotal  Decimal
+}
+
+model Custos {
+  id             String    @id @default(uuid()) @map("custo_id")
+  categoria      String
+  subcategoria   String
+  descricao      String
+  valor          Decimal
+  dataVencimento DateTime
+  dataPagamento  DateTime?
+  status         String
+  fornecedor     String
+  observacoes    String
+  recorrente     Boolean
+  centroCusto    String
+}
+
+// Contas Bancárias
+model Banco {
+  id           String   @id @default(uuid())
+  nome         String // Nome do banco (ex: "Banco do Brasil")
+  agencia      String // Agência
+  conta        String // Número da conta
+  tipo         String // "corrente" ou "poupanca"
+  saldoInicial Decimal  @default(0) // Saldo inicial ao cadastrar
+  ativo        Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  // Relacionamentos
+  transacoes           Transacoes[]
+  pagamentosAgendados  PagamentoAgendado[]
+  pagamentosFornecedor PagamentoFornecedor[]
+}
+
+// Pagamentos agendados (Agenda de Pagamentos)
+model PagamentoAgendado {
+  id             String   @id @default(uuid())
+  descricao      String
+  favorecido     String
+  valor          Decimal
+  dataVencimento DateTime
+  status         String   @default("agendado") // agendado, pago, cancelado
+  metodo         String? // PIX, Boleto, Transferência, Cartão, Dinheiro
+  bancoId        String? // Referência ao banco usado
+  banco          Banco?   @relation(fields: [bancoId], references: [id])
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([bancoId])
+}
+
+model Transacoes {
+  id        String   @id @default(uuid())
+  tipo      Int // 1 = entrada, 2 = saida
+  categoria Int
+  descricao String?
+  metodo    Int
+  status    Int // 1 = pago, 2 = pendente, 3 = atrasado
+  valor     Decimal
+  criado    DateTime @default(now())
+  bancoId   String? // Referência ao banco
+  banco     Banco?   @relation(fields: [bancoId], references: [id])
+
+  @@index([bancoId])
+}
+
+// Registro de pagamentos efetuados a fornecedores
+model PagamentoFornecedor {
+  id            String   @id @default(uuid())
+  fornecedor    String
+  descricao     String?
+  valor         Decimal
+  dataPagamento DateTime
+  metodo        String // PIX, Boleto, Transferência, Cartão, Dinheiro
+  bancoId       String? // Referência ao banco usado
+  banco         Banco?   @relation(fields: [bancoId], references: [id])
+  comprovante   String? // URL de comprovante, se existir
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([bancoId])
+}
+
+model ChatMensagem {
+  id             String   @id @default(uuid())
+  remetenteId    String
+  destinatarioId String
+  conteudo       String
+  lida           Boolean  @default(false)
+  arquivo        Json?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([remetenteId])
+  @@index([destinatarioId])
+  @@index([createdAt])
+}
+
+model ChatStatus {
+  id           String   @id @default(uuid())
+  userId       String   @unique
+  status       String   @default("offline") // online, offline, ausente
+  ultimoAcesso DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+// Modelos para o Sistema Omni WhatsApp
+model OmniContact {
+  id            String        @id // WhatsApp ID (ex: 5535981591154@s.whatsapp.net) - NÃO é UUID!
+  name          String?
+  pushName      String?
+  profilePicUrl String?
+  instanceId    String? // ID da instância a qual o contato pertence
+  instance      OmniInstance? @relation(fields: [instanceId], references: [id])
+  chats         OmniChat[]
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  @@index([instanceId])
+}
+
+model OmniChat {
+  id              String        @id // WhatsApp chat ID
+  contact         OmniContact   @relation(fields: [contactId], references: [id])
+  contactId       String
+  lastMessage     String?
+  lastMessageTime DateTime?
+  unreadCount     Int           @default(0)
+  assignedTo      String? // Nome do agente ou "Agente IA"
+  userId          String? // ID do User_System
+  isPinned        Boolean       @default(false)
+  isArchived      Boolean       @default(false)
+  status          String        @default("active") // active, closed, waiting
+  messages        OmniMessage[]
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  lead_step       String?
+
+  @@index([contactId])
+  @@index([userId])
+  @@index([lastMessageTime])
+}
+
+model OmniMessage {
+  id        String   @id @default(uuid())
+  chat      OmniChat @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  chatId    String
+  messageId String?  @unique // ID da mensagem no WhatsApp
+  sender    String // Nome do remetente ou "Você"
+  senderJid String // JID do WhatsApp
+  content   String?
+  mediaUrl  String?
+  mediaType String? // image, video, audio, document
+  fileName  String?
+  caption   String?
+  quotedMsg Json? // Mensagem citada
+  status    String   @default("PENDING") // PENDING, SENT, DELIVERED, READ
+  isFromMe  Boolean  @default(false)
+  timestamp DateTime
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([chatId])
+  @@index([messageId])
+  @@index([timestamp])
+}
+
+model OmniInstance {
+  id           String        @id @default(uuid())
+  instanceName String        @unique
+  status       String        @default("disconnected") // connected, disconnected, connecting
+  qrCode       String?
+  phoneNumber  String?
+  profileName  String?
+  webhookUrl   String?
+  apiKey       String?
+  contacts     OmniContact[] // Contatos associados a esta instância
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  is_active    Boolean       @default(true)
+}
+
+// ============== CONTROLE DE ESTOQUE POR LOJA ==============
+
+// Tabela de Lojas
+model Loja {
+  id               String   @id @default(uuid())
+  nome             String
+  codigo           String   @unique // Código identificador da loja (ex: "LOJA01", "MATRIZ")
+  endereco         String?
+  responsavel      String?
+  telefone         String?
+  ativo            Boolean  @default(true)
+  nivelAlertaBaixo Int      @default(10) // Nível para alerta de estoque baixo
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  estoques      EstoqueLoja[]
+  arquivos      ArquivoEstoqueLoja[]
+  movimentacoes MovimentacaoEstoqueLoja[]
+
+  @@index([codigo])
+  @@index([ativo])
+}
+
+// Estoque de produtos por loja
+model EstoqueLoja {
+  id            String   @id @default(uuid())
+  lojaId        String
+  produtoId     String   // ID do produto pai (vinculado à tabela Produto)
+  produtoNome   String   // Nome do produto (mantido para compatibilidade e exibição)
+  produtoCodigo String?  // Código interno do produto (opcional)
+  categoria     String?
+  quantidade    Int      @default(0)
+  quantidadeMin Int      @default(0) // Quantidade mínima para alerta
+  unidade       String   @default("un") // Unidade de medida
+  observacoes   String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  loja   Loja    @relation(fields: [lojaId], references: [id], onDelete: Cascade)
+  produto Produto @relation(fields: [produtoId], references: [id], onDelete: Cascade)
+
+  @@unique([lojaId, produtoId]) // Produto único por loja (consolidado por produto pai)
+  @@index([lojaId])
+  @@index([produtoId])
+  @@index([produtoNome])
+  @@index([quantidade])
+}
+
+// Arquivos de relatório/notas de estoque
+model ArquivoEstoqueLoja {
+  id         String   @id @default(uuid())
+  lojaId     String
+  nome       String // Nome do arquivo
+  url        String // URL do arquivo (Blob storage)
+  tipo       String // "pdf", "xlsx", "csv", etc
+  tamanho    Int? // Tamanho em bytes
+  descricao  String?
+  uploadedBy String? // Quem fez o upload
+  createdAt  DateTime @default(now())
+
+  loja Loja @relation(fields: [lojaId], references: [id], onDelete: Cascade)
+
+  @@index([lojaId])
+  @@index([createdAt])
+}
+
+// Movimentações de estoque por loja
+model MovimentacaoEstoqueLoja {
+  id               String   @id @default(uuid())
+  lojaId           String
+  produtoNome      String
+  tipo             String // "entrada", "saida", "ajuste", "pedido"
+  quantidade       Int
+  quantidadeAntes  Int      @default(0)
+  quantidadeDepois Int      @default(0)
+  motivo           String? // Descrição da movimentação
+  pedidoId         String? // ID do pedido (se for saída por pedido)
+  responsavel      String? // Quem realizou a movimentação
+  createdAt        DateTime @default(now())
+
+  loja Loja @relation(fields: [lojaId], references: [id], onDelete: Cascade)
+
+  @@index([lojaId])
+  @@index([produtoNome])
+  @@index([tipo])
+  @@index([createdAt])
+  @@index([pedidoId])
+}

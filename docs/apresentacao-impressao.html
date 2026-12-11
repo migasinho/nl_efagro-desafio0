@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<title>E F Agronegócios — Apresentação do sistema</title>
+<style>
+  :root{
+    --bg:#0b0f0e; --panel:#111715; --panel2:#161d1b; --border:#26302d;
+    --fg:#e7efec; --muted:#8aa39b; --emerald:#34d399; --lime:#a3e635;
+    --sky:#38bdf8; --amber:#fbbf24; --rose:#fb7185; --orange:#fb923c; --green:#22c55e;
+  }
+  *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  html,body{margin:0;padding:0;background:var(--bg)}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--fg);font-size:12px;line-height:1.45}
+  @page{size:A4;margin:0}
+  .page{width:210mm;min-height:297mm;padding:15mm 13mm;background:var(--bg);page-break-after:always;position:relative;overflow:hidden}
+  .page:last-child{page-break-after:auto}
+  .ph{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--border);padding-bottom:10px;margin-bottom:14px}
+  .ph .ic{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px}
+  .ph h1{font-size:17px;margin:0}
+  .ph p{margin:2px 0 0;color:var(--muted);font-size:11px}
+  .note{background:linear-gradient(135deg,rgba(52,211,153,.08),rgba(163,230,53,.05));border:1px solid rgba(52,211,153,.22);border-radius:11px;padding:11px 13px;margin-bottom:14px;font-size:11.5px}
+  .note b{color:var(--emerald)}
+  .grid{display:grid;gap:10px}
+  .c6{grid-template-columns:repeat(3,1fr)}
+  .c2{grid-template-columns:repeat(2,1fr)}
+  .c3{grid-template-columns:repeat(3,1fr)}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:13px}
+  .card h3{margin:0 0 2px;font-size:12px}
+  .card .sub{color:var(--muted);font-size:10.5px;margin-bottom:9px}
+  .kpi .label{color:var(--muted);font-size:10.5px;display:flex;justify-content:space-between}
+  .kpi .val{font-size:18px;font-weight:800;margin-top:4px}
+  table{width:100%;border-collapse:collapse;font-size:11px}
+  th{text-align:left;color:var(--muted);font-weight:600;font-size:10px;text-transform:uppercase;letter-spacing:.03em;padding:7px 8px;border-bottom:1px solid var(--border)}
+  td{padding:8px;border-bottom:1px solid var(--border)}
+  tr:last-child td{border-bottom:none}
+  .right{text-align:right}.b{font-weight:700}.muted{color:var(--muted)}
+  .pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:600}
+  .p-sky{background:rgba(56,189,248,.15);color:var(--sky)}
+  .p-amber{background:rgba(251,191,36,.15);color:var(--amber)}
+  .p-emerald{background:rgba(52,211,153,.15);color:var(--emerald)}
+  .p-zinc{background:rgba(160,160,160,.15);color:#c5cfcb}
+  .p-rose{background:rgba(251,113,133,.15);color:var(--rose)}
+  .btn{display:inline-block;padding:5px 10px;border-radius:8px;border:1px solid var(--border);background:var(--panel2);color:var(--fg);font-size:11px;font-weight:600}
+  .btn.primary{background:linear-gradient(135deg,var(--emerald),#16a34a);border:none;color:#04261b}
+  .bar{height:7px;border-radius:999px;background:var(--panel2);overflow:hidden}
+  .bar>i{display:block;height:100%;border-radius:999px}
+  .funnel .line{display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px}
+  .funnel .item{margin-bottom:10px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .dialog{background:var(--panel);border:1px solid var(--border);border-radius:13px}
+  .dialog .dh{padding:11px 13px;border-bottom:1px solid var(--border)}
+  .dialog .dh h4{margin:0;font-size:12.5px}
+  .dialog .dh p{margin:3px 0 0;color:var(--muted);font-size:10.5px}
+  .dialog .db{padding:12px 13px;display:grid;gap:9px}
+  .field label{display:block;color:var(--muted);font-size:10px;margin-bottom:3px}
+  .input{width:100%;background:var(--panel2);border:1px solid var(--border);border-radius:8px;padding:6px 9px;color:var(--fg);font-size:11px}
+  .twocol{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .hint{font-size:10.5px;color:var(--muted)}.hint.bad{color:var(--rose)}
+  .flow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .flow .step{background:var(--panel2);border:1px solid var(--border);border-radius:9px;padding:6px 10px;font-size:10.5px;font-weight:600}
+  .flow .arrow{color:var(--muted)}
+  .cap{font-size:10px;color:var(--muted);margin-top:7px;font-style:italic}
+  /* step walkthrough */
+  .stepblock{display:flex;gap:12px;margin-bottom:14px;align-items:flex-start}
+  .stepnum{flex-shrink:0;width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--emerald),var(--lime));color:#04261b;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:13px}
+  .stepbody{flex:1;min-width:0}
+  .stepbody h4{margin:0 0 3px;font-size:12.5px}
+  .stepbody p{margin:0 0 7px;color:var(--muted);font-size:11px}
+  .ba{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center}
+  .minicard{background:var(--panel2);border:1px solid var(--border);border-radius:9px;padding:9px 11px}
+  .minicard .t{color:var(--muted);font-size:10px}
+  .minicard .v{font-size:15px;font-weight:800;margin-top:2px}
+  .baar{color:var(--emerald);font-size:18px;text-align:center}
+  /* cover */
+  .cover{display:flex;flex-direction:column;justify-content:center;height:267mm}
+  .logo{width:70px;height:70px;border-radius:18px;background:linear-gradient(135deg,var(--emerald),var(--lime));display:flex;align-items:center;justify-content:center;font-weight:800;color:#06281d;font-size:30px;margin-bottom:22px}
+  .cover h1{font-size:34px;margin:0 0 6px}
+  .cover h2{font-size:16px;color:var(--emerald);margin:0 0 24px;font-weight:600}
+  .cover .desc{color:var(--muted);font-size:13px;max-width:135mm;line-height:1.6}
+  .cover .dores{margin-top:26px;display:grid;gap:9px;max-width:150mm}
+  .cover .dore{background:var(--panel);border:1px solid var(--border);border-left:3px solid var(--emerald);border-radius:9px;padding:11px 13px;font-size:11.5px}
+  .cover .dore b{color:var(--emerald)}
+  .cover .foot{position:absolute;bottom:18mm;left:13mm;color:var(--muted);font-size:11px}
+  .toc{margin-top:18px;color:var(--muted);font-size:12px;line-height:1.9}
+  .toc b{color:var(--fg)}
+</style>
+</head>
+<body>
+
+<!-- ===== CAPA ===== -->
+<div class="page">
+  <div class="cover">
+    <div class="logo">EF</div>
+    <h1>E F Agronegócios</h1>
+    <h2>Sistema de Gestão — Hortifrúti (mandioquinha-salsa, lima e perecíveis)</h2>
+    <div class="desc">
+      Apresentação das telas e dos fluxos do novo sistema. As imagens reproduzem fielmente o
+      visual do sistema (tema verde, modo escuro) e o passo a passo das principais operações:
+      <b style="color:var(--fg)">recebimento e beneficiamento de lotes</b>,
+      <b style="color:var(--fg)">vendas (saída física)</b> e
+      <b style="color:var(--fg)">faturamento por romaneio</b>.
+    </div>
+    <div class="dores">
+      <div class="dore"><b>Dor 1 — Caixa → quilo, aos poucos.</b> Recebe em caixas, beneficia ao longo de vários dias e o disponível atualiza em tempo real (não fica abaixo do real).</div>
+      <div class="dore"><b>Dor 2 — Nota não baixa o estoque duas vezes.</b> A venda (despacho) baixa o estoque uma vez; a nota (depois) só fatura.</div>
+      <div class="dore"><b>Dor 3 — Estoque e faturamento em tempo real.</b> Tudo calculado a partir do livro de movimentações — sempre auditável.</div>
+    </div>
+    <div class="toc">
+      <b>Neste documento:</b> Dashboard · Lotes &amp; Beneficiamento · Fluxo de estoque (passo a passo)
+      · Vendas/Saídas · Fluxo de um pedido (passo a passo) · Faturamento · Contas a Receber · Cadastros
+    </div>
+    <div class="foot">Documento de apresentação · 23/06/2026 · dados ilustrativos</div>
+  </div>
+</div>
+
+<!-- ===== DASHBOARD ===== -->
+<div class="page">
+  <div class="ph"><div class="ic" style="background:rgba(52,211,153,.15)">📊</div><div><h1>Dashboard</h1><p>Visão geral em tempo real — "quanto tenho e quanto fiz"</p></div></div>
+  <div class="note">Responde direto às 3 dores: estoque real (caixas a beneficiar × kg disponível), o que já vendeu mas ainda não faturou, e o que tem a receber.</div>
+  <div class="grid c6">
+    <div class="card kpi"><div class="label">Kg disponível 🟢</div><div class="val" style="color:var(--emerald)">8.420 kg</div></div>
+    <div class="card kpi"><div class="label">Caixas a beneficiar 📦</div><div class="val" style="color:var(--lime)">312</div></div>
+    <div class="card kpi"><div class="label">Vendido s/ nota 🛒</div><div class="val" style="color:var(--sky)">R$ 18.940</div></div>
+    <div class="card kpi"><div class="label">Faturado no mês 🧾</div><div class="val" style="color:var(--orange)">R$ 64.300</div></div>
+    <div class="card kpi"><div class="label">A receber 💰</div><div class="val" style="color:var(--green)">R$ 41.110</div></div>
+    <div class="card kpi"><div class="label">Vencidas ⚠️</div><div class="val" style="color:var(--rose)">R$ 6.250</div></div>
+  </div>
+  <div class="two" style="margin-top:12px">
+    <div class="card funnel">
+      <h3>Funil do estoque</h3><div class="sub">Do recebimento ao disponível (kg)</div>
+      <div class="item"><div class="line"><span class="muted">Recebido (bruto est.)</span><span class="b">14.500 kg</span></div><div class="bar"><i style="width:100%;background:var(--sky)"></i></div></div>
+      <div class="item"><div class="line"><span class="muted">Beneficiado</span><span class="b">11.180 kg</span></div><div class="bar"><i style="width:77%;background:var(--lime)"></i></div></div>
+      <div class="item"><div class="line"><span class="muted">Disponível</span><span class="b">8.420 kg</span></div><div class="bar"><i style="width:58%;background:var(--emerald)"></i></div></div>
+      <div class="item"><div class="line"><span class="muted">Merma</span><span class="b">1.340 kg</span></div><div class="bar"><i style="width:9%;background:var(--rose)"></i></div></div>
+    </div>
+    <div class="card">
+      <h3>Estoque por produto</h3><div class="sub">Bruto (caixas) × disponível (kg)</div>
+      <table>
+        <thead><tr><th>Produto</th><th class="right">A beneficiar</th><th class="right">Disponível</th></tr></thead>
+        <tbody>
+          <tr><td class="b">Mandioquinha-salsa</td><td class="right">180 cx</td><td class="right b">5.120 kg</td></tr>
+          <tr><td class="b">Lima <span class="muted">· abaixo do mín.</span></td><td class="right">132 cx</td><td class="right b" style="color:var(--rose)">280 kg</td></tr>
+          <tr><td class="b">Inhame</td><td class="right">0 cx</td><td class="right b">3.020 kg</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <p class="cap">Tela "Dashboard" — abre automaticamente ao entrar no sistema.</p>
+</div>
+
+<!-- ===== LOTES ===== -->
+<div class="page">
+  <div class="ph"><div class="ic" style="background:rgba(163,230,53,.15)">📦</div><div><h1>Lotes &amp; Beneficiamento</h1><p>Recebimento em caixas, beneficiamento parcial em quilos e merma</p></div></div>
+  <div class="note"><b>Resolve a Dor 1.</b> O lote chega em caixas. O beneficiamento acontece aos poucos; cada sessão tira caixas e gera quilos prontos, registrando a merma. O disponível sobe em tempo real.
+    <div class="flow"><span class="step">Recebido (caixas)</span><span class="arrow">→</span><span class="step">Beneficiamento parcial (vários dias)</span><span class="arrow">→</span><span class="step">Disponível (kg)</span></div>
+  </div>
+  <div class="card" style="padding:0;overflow:hidden">
+    <table>
+      <thead><tr><th>Produto</th><th>Fornecedor</th><th class="right">Caixas</th><th class="right">A beneficiar</th><th class="right">Kg benef.</th><th class="right">Merma</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td class="b">Lima #L-0425</td><td class="muted">Sítio Boa Vista</td><td class="right">500</td><td class="right b">132</td><td class="right">9.640</td><td class="right" style="color:var(--rose)">820</td><td><span class="pill p-amber">Em beneficiamento</span></td></tr>
+        <tr><td class="b">Mandioquinha-salsa</td><td class="muted">Cooperativa MG</td><td class="right">260</td><td class="right b">180</td><td class="right">2.140</td><td class="right" style="color:var(--rose)">160</td><td><span class="pill p-amber">Em beneficiamento</span></td></tr>
+        <tr><td class="b">Inhame</td><td class="muted">Produtor J. Silva</td><td class="right">120</td><td class="right b">0</td><td class="right">3.020</td><td class="right" style="color:var(--rose)">240</td><td><span class="pill p-emerald">Beneficiado</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="cap">"A beneficiar" = caixas recebidas − caixas já processadas. Botões por linha: Beneficiar e Encerrar.</p>
+  <div class="two" style="margin-top:12px">
+    <div class="dialog">
+      <div class="dh"><h4>Novo lote (recebimento)</h4><p>Entrada em caixas. Bruto estimado = caixas × fator.</p></div>
+      <div class="db">
+        <div class="field"><label>Produto</label><div class="input">Lima ▾</div></div>
+        <div class="twocol"><div class="field"><label>Caixas recebidas</label><div class="input">500</div></div><div class="field"><label>Fator (kg/caixa)</label><div class="input">29</div></div></div>
+        <div class="hint">Bruto estimado: <b style="color:var(--fg)">14.500 kg</b></div>
+      </div>
+    </div>
+    <div class="dialog">
+      <div class="dh"><h4>Registrar beneficiamento</h4><p>Lima — saldo a beneficiar: 132 caixas</p></div>
+      <div class="db">
+        <div class="twocol"><div class="field"><label>Caixas processadas</label><div class="input">40</div></div><div class="field"><label>Kg líquido (pesado)</label><div class="input">1.090</div></div></div>
+        <div class="hint">Gera: <b style="color:var(--fg)">−40 cx (bruto)</b> e <b style="color:var(--fg)">+1.090 kg (disponível)</b></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== FLUXO DE ESTOQUE ===== -->
+<div class="page">
+  <div class="ph"><div class="ic" style="background:rgba(163,230,53,.15)">🔄</div><div><h1>Fluxo de estoque — passo a passo</h1><p>Do recebimento ao quilo disponível para venda</p></div></div>
+
+  <div class="stepblock">
+    <div class="stepnum">1</div>
+    <div class="stepbody">
+      <h4>Recebimento do lote (em caixas)</h4>
+      <p>Chegam 500 caixas de lima. O sistema estima o bruto (500 × 29 = 14.500 kg) e cria o lote como "Recebido".</p>
+      <div class="ba">
+        <div class="minicard"><div class="t">Caixas a beneficiar</div><div class="v">500 cx</div></div>
+        <div class="baar">→</div>
+        <div class="minicard"><div class="t">Disponível (kg)</div><div class="v">0 kg</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stepblock">
+    <div class="stepnum">2</div>
+    <div class="stepbody">
+      <h4>1ª sessão de beneficiamento (sábado)</h4>
+      <p>Lava/limpa 200 caixas e pesa 5.600 kg líquidos. O disponível sobe na hora; o lote vira "Em beneficiamento".</p>
+      <div class="ba">
+        <div class="minicard"><div class="t">Caixas a beneficiar</div><div class="v">300 cx</div></div>
+        <div class="baar">→</div>
+        <div class="minicard"><div class="t">Disponível (kg)</div><div class="v" style="color:var(--emerald)">5.600 kg</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stepblock">
+    <div class="stepnum">3</div>
+    <div class="stepbody">
+      <h4>2ª sessão (domingo) — e já vendendo</h4>
+      <p>Mais 168 caixas → +4.040 kg. Mesmo com o lote em andamento, o disponível reflete tudo que já foi beneficiado.</p>
+      <div class="ba">
+        <div class="minicard"><div class="t">Caixas a beneficiar</div><div class="v">132 cx</div></div>
+        <div class="baar">→</div>
+        <div class="minicard"><div class="t">Disponível (kg)</div><div class="v" style="color:var(--emerald)">9.640 kg</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="note" style="margin-top:6px">
+    <b>É exatamente a Dor 1 resolvida:</b> ela não precisa esperar terminar tudo para saber o estoque — cada sessão de beneficiamento já atualiza o disponível. A merma (perda do processo) fica registrada para relatório.
+  </div>
+</div>
+
+<!-- ===== VENDAS ===== -->
+<div class="page">
+  <div class="ph"><div class="ic" style="background:rgba(52,211,153,.15)">🛒</div><div><h1>Vendas / Saídas</h1><p>A saída física baixa o estoque uma única vez</p></div></div>
+  <div class="note"><b>Resolve as Dores 2 e 3.</b> Criar a venda é um rascunho. Ao despachar, o estoque baixa <b>uma vez só</b>. Faturar depois não baixa de novo.
+    <div class="flow"><span class="step">Rascunho</span><span class="arrow">→</span><span class="step">Despachada (baixa 1x)</span><span class="arrow">→</span><span class="step">Faturada</span></div>
+  </div>
+  <div class="card" style="padding:0;overflow:hidden">
+    <table>
+      <thead><tr><th>Data</th><th>Cliente</th><th>Itens</th><th class="right">Valor estimado</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>22/06/2026</td><td class="b">MAP Frutas</td><td class="muted">2 itens</td><td class="right">R$ 7.480</td><td><span class="pill p-zinc">Rascunho</span></td></tr>
+        <tr><td>21/06/2026</td><td class="b">MAP Frutas</td><td class="muted">3 itens</td><td class="right">R$ 11.460</td><td><span class="pill p-sky">Despachada</span></td></tr>
+        <tr><td>20/06/2026</td><td class="b">Hortifruti Central</td><td class="muted">1 item</td><td class="right">R$ 3.900</td><td><span class="pill p-emerald">Faturada</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div style="margin-top:12px">
+    <div class="dialog">
+      <div class="dh"><h4>Nova venda</h4><p>Cria um rascunho. O estoque só baixa quando você despachar.</p></div>
+      <div class="db">
+        <div class="field"><label>Cliente</label><div class="input">MAP Frutas ▾</div></div>
+        <div class="field"><label>Itens (kg)</label>
+          <div style="display:grid;grid-template-columns:1fr 60px 60px;gap:7px;margin-bottom:5px"><div class="input">Mandioquinha-salsa (5.120 kg disp.)</div><div class="input">800</div><div class="input">4,80</div></div>
+          <div class="hint">Disponível: 5.120 kg ✓</div>
+          <div style="display:grid;grid-template-columns:1fr 60px 60px;gap:7px;margin:7px 0 5px"><div class="input">Lima (280 kg disp.)</div><div class="input">350</div><div class="input">3,20</div></div>
+          <div class="hint bad">Disponível: 280 kg — excede! (avisa antes de despachar)</div>
+        </div>
+        <div class="right">Total estimado: <b>R$ 4.960</b></div>
+      </div>
+    </div>
+  </div>
+  <p class="cap">A tela mostra o disponível ao lado de cada produto e avisa quando a quantidade ultrapassa o estoque.</p>
+</div>
+
+<!-- ===== FLUXO DE UM PEDIDO ===== -->
+<div class="page">
+  <div class="ph"><div class="ic" style="background:rgba(52,211,153,.15)">🧭</div><div><h1>Fluxo de um pedido — passo a passo</h1><p>De um pedido da MAP Frutas até a baixa do estoque</p></div></div>
+
+  <div class="stepblock">
+    <div class="stepnum">1</div>
+    <div class="stepbody">
+      <h4>Criar a venda (rascunho)</h4>
+      <p>Escolhe o cliente (MAP Frutas), adiciona os itens em kg com o preço. O sistema mostra o disponível de cada produto. Nada sai do estoque ainda.</p>
+      <div class="dialog"><div class="db" style="padding:10px 12px">
+        <div style="display:grid;grid-template-columns:1fr 55px 55px;gap:6px"><div class="input">Mandioquinha-salsa</div><div class="input">800</div><div class="input">4,80</div></div>
+        <div class="right" style="font-size:11px">Total: <b>R$ 3.840</b> · <span class="pill p-zinc">Rascunho</span></div>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="stepblock">
+    <div class="stepnum">2</div>
+    <div class="stepbody">
+      <h4>Despachar (a mercadoria sai)</h4>
+      <p>Ao confirmar o despacho, o estoque baixa <b>uma única vez</b>. A venda fica "Despachada", pendente de nota.</p>
+      <div class="ba">
+        <div class="minicard"><div class="t">Disponível antes</div><div class="v">5.120 kg</div></div>
+        <div class="baar">−800 →</div>
+        <div class="minicard"><div class="t">Disponível depois</div><div class="v" style="color:var(--emerald)">4.320 kg</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stepblock">
+    <div class="stepnum">3</div>
+    <div class="stepbody">
+      <h4>Faturar depois (a cada 15 dias)</h4>
+      <p>No fim do ciclo, várias vendas despachadas viram uma nota só, pelo romaneio do cliente. <b>Emitir a nota não baixa o estoque de novo</b> — fim da baixa em dobro (Dor 2).</p>
+      <div class="ba">
+        <div class="minicard"><div class="t">Estoque ao faturar</div><div class="v" style="color:var(--emerald)">4.320 kg</div></div>
+        <div class="baar">= (igual)</div>
+        <div class="minicard"><div class="t">Não muda</div><div class="v">4.320 kg</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="note" style="margin-top:6px"><b>Resumo:</b> o estoque baixa só no despacho; a nota é uma camada por cima (pode ajustar quantidade/preço pelo romaneio sem mexer no estoque).</div>
+</div>
+
+<!-- ===== FATURAMENTO ===== -->
+<div class="page">
+  <div class="ph"><div class="ic" style="background:rgba(251,146,60,.15)">🧾</div><div><h1>Faturamento</h1><p>Consolida vendas despachadas por romaneio. Emitir NÃO baixa estoque.</p></div></div>
+  <div class="note"><b>Resolve a Dor 2.</b> A cada ciclo (ex.: 15 dias) abre-se uma fatura que junta as vendas despachadas do cliente. Lança o romaneio do cliente, reconcilia divergências (devolução volta ao estoque; perda não mexe) e emite — gerando a conta a receber.
+    <div class="flow"><span class="step">Abrir</span><span class="arrow">→</span><span class="step">Romaneio</span><span class="arrow">→</span><span class="step">Reconciliar</span><span class="arrow">→</span><span class="step">Emitir + Conta a receber</span></div>
+  </div>
+  <div class="card" style="padding:0;overflow:hidden">
+    <table>
+      <thead><tr><th>Cliente</th><th class="right">Total</th><th>Emissão</th><th>Vencimento</th><th>NF-e</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td class="b">MAP Frutas</td><td class="right">R$ 22.980</td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td><span class="pill p-zinc">Rascunho</span></td></tr>
+        <tr><td class="b">MAP Frutas</td><td class="right">R$ 31.320</td><td>07/06/2026</td><td>22/06/2026</td><td>000.124</td><td><span class="pill p-sky">Emitida</span></td></tr>
+        <tr><td class="b">Hortifruti Central</td><td class="right">R$ 12.640</td><td>31/05/2026</td><td>14/06/2026</td><td>000.121</td><td><span class="pill p-emerald">Paga</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div style="margin-top:12px">
+    <div class="dialog">
+      <div class="dh"><h4>Fatura — MAP Frutas (romaneio editável)</h4><p>Edite quantidades/preços do romaneio, reconcilie e emita.</p></div>
+      <div class="db">
+        <table>
+          <thead><tr><th>Produto</th><th class="right">Kg</th><th class="right">R$/kg</th><th class="right">Total</th></tr></thead>
+          <tbody>
+            <tr><td>Mandioquinha-salsa</td><td class="right">2.350</td><td class="right">4,80</td><td class="right">R$ 11.280</td></tr>
+            <tr><td>Lima</td><td class="right">3.650</td><td class="right">3,20</td><td class="right">R$ 11.680</td></tr>
+          </tbody>
+        </table>
+        <div class="hint">Reconciliação: despachado 6.100 kg × faturado 6.000 kg → 100 kg devolvidos ao estoque.</div>
+        <div><span class="btn">Salvar romaneio</span> <span class="btn">Reconciliar</span> <span class="btn primary">Emitir</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== CONTAS A RECEBER ===== -->
+<div class="page">
+  <div class="ph"><div class="ic" style="background:rgba(34,197,94,.15)">💰</div><div><h1>Contas a Receber</h1><p>Vencimentos, recebimentos e inadimplência</p></div></div>
+  <div class="note">Geradas automaticamente ao emitir a fatura, com vencimento = emissão + prazo do cliente (ex.: MAP Frutas = 15 dias). Permite baixa total ou parcial.</div>
+  <div class="grid c2" style="max-width:300px;margin-bottom:12px">
+    <div class="card kpi"><div class="label">A receber</div><div class="val">R$ 41.110</div></div>
+    <div class="card kpi"><div class="label">Vencido</div><div class="val" style="color:var(--rose)">R$ 6.250</div></div>
+  </div>
+  <div class="card" style="padding:0;overflow:hidden">
+    <table>
+      <thead><tr><th>Cliente</th><th>NF-e</th><th class="right">Valor</th><th class="right">Pago</th><th>Vencimento</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td class="b">MAP Frutas</td><td class="muted">000.124</td><td class="right">R$ 31.320</td><td class="right">R$ 0</td><td>22/06/2026</td><td><span class="pill p-amber">Aberta</span></td></tr>
+        <tr><td class="b">Hortifruti Central</td><td class="muted">000.119</td><td class="right">R$ 6.250</td><td class="right">R$ 0</td><td>10/06/2026</td><td><span class="pill p-rose">Vencida</span></td></tr>
+        <tr><td class="b">Quitanda do Zé</td><td class="muted">000.118</td><td class="right">R$ 9.800</td><td class="right">R$ 6.000</td><td>18/06/2026</td><td><span class="pill p-amber">Parcial</span></td></tr>
+        <tr><td class="b">Hortifruti Central</td><td class="muted">000.121</td><td class="right">R$ 12.640</td><td class="right">R$ 12.640</td><td>14/06/2026</td><td><span class="pill p-emerald">Paga</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="cap">Cada linha tem o botão "Baixar" mostrando o valor restante.</p>
+</div>
+
+<!-- ===== CADASTROS ===== -->
+<div class="page">
+  <div class="ph"><div class="ic" style="background:rgba(160,160,160,.15)">🗂️</div><div><h1>Cadastros</h1><p>Produtos, clientes e fornecedores</p></div></div>
+  <div class="card" style="padding:0;overflow:hidden;margin-bottom:12px">
+    <div style="padding:9px 11px;border-bottom:1px solid var(--border);font-weight:700;font-size:11.5px">Produtos</div>
+    <table>
+      <thead><tr><th>Nome</th><th>Categoria</th><th class="right">Fator (kg/cx)</th><th class="right">Estoque mín.</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td class="b">Mandioquinha-salsa</td><td class="muted">Raízes</td><td class="right">22</td><td class="right">500</td><td><span class="pill p-emerald">Ativo</span></td></tr>
+        <tr><td class="b">Lima</td><td class="muted">Cítricos</td><td class="right">29</td><td class="right">400</td><td><span class="pill p-emerald">Ativo</span></td></tr>
+        <tr><td class="b">Inhame</td><td class="muted">Raízes</td><td class="right">25</td><td class="right">300</td><td><span class="pill p-emerald">Ativo</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="two">
+    <div class="card" style="padding:0;overflow:hidden">
+      <div style="padding:9px 11px;border-bottom:1px solid var(--border);font-weight:700;font-size:11.5px">Clientes</div>
+      <table>
+        <thead><tr><th>Nome</th><th class="right">Prazo</th><th>Romaneio</th></tr></thead>
+        <tbody>
+          <tr><td class="b">MAP Frutas</td><td class="right">15d</td><td>Sim</td></tr>
+          <tr><td class="b">Hortifruti Central</td><td class="right">7d</td><td>Não</td></tr>
+          <tr><td class="b">Quitanda do Zé</td><td class="right">0d</td><td>Não</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden">
+      <div style="padding:9px 11px;border-bottom:1px solid var(--border);font-weight:700;font-size:11.5px">Fornecedores</div>
+      <table>
+        <thead><tr><th>Nome</th><th>Documento</th></tr></thead>
+        <tbody>
+          <tr><td class="b">Sítio Boa Vista</td><td class="muted">11.222.333/0001-44</td></tr>
+          <tr><td class="b">Cooperativa MG</td><td class="muted">55.666.777/0001-88</td></tr>
+          <tr><td class="b">Produtor J. Silva</td><td class="muted">123.456.789-00</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="note" style="margin-top:16px">
+    <b>O que já está pronto:</b> Dashboard, Lotes &amp; Beneficiamento, Vendas/Saídas, Faturamento, Contas a Receber e Cadastros — além dos módulos mantidos (Financeiro, WhatsApp/Omni, NF-es, IA).
+    <br/><b>Próximos passos:</b> conectar o banco de dados, ligar a emissão da NF-e (SEFAZ) e ajustar detalhes finais com você.
+  </div>
+  <p class="cap">E F Agronegócios — sistema de gestão para hortifrúti · documento gerado a partir das telas reais · 23/06/2026</p>
+</div>
+
+</body>
+</html>

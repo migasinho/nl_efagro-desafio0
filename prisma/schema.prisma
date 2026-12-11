@@ -1,0 +1,1079 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "rhel-openssl-3.0.x", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum PlanType {
+  PRATA
+  OURO
+  PLATINA
+}
+
+model Company {
+  id                    String    @id @default(uuid())
+  name                  String
+  status                String    @default("active")
+  plan                  PlanType  @default(PRATA)
+  payment_status        String?
+  start_plan            DateTime?
+  end_plan              DateTime?
+  method_payment        String?
+  password_action       String?
+  password_action_ativa Boolean?  @default(false)
+  profissao_laser       Boolean?  @default(false)
+  only_profissao        Boolean?  @default(false)
+  accessEcommerce       Boolean?  @default(false)
+  segmento              String?
+  onboarding_data       Json?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  users         User_System[]
+  omniInstances OmniInstance[]
+  tarefasAgenda TarefaAgenda[]
+  tagsAgenda    TagAgenda[]
+
+  @@map("Company")
+}
+
+model User_System {
+  id                            String    @id @default(uuid())
+  email                         String    @unique
+  nome                          String
+  cargo                         String
+  senha                         String
+  ativo                         Boolean
+  data_criacao                  DateTime?
+  data_edicao                   DateTime?
+  permissoes                    Json
+  // Controle de acesso ao sistema
+  janelaAcessoInicio            String? // formato HH:mm
+  janelaAcessoFim               String? // formato HH:mm
+  bloqueadoAte                  DateTime?
+  forcarLogout                  Boolean?  @default(false)
+  // Configurações de email
+  email_pessoal                 String? // Email pessoal para receber notificações
+  email_notificacoes            Boolean?  @default(false) // Habilitar notificações gerais por email
+  email_notificacoes_pagamentos Boolean?  @default(false) // Habilitar notificações de pagamentos agendados
+  // Preferências do sidebar (ordem de grupos, itens ocultos, ordem de itens por grupo)
+  preferencias_sidebar          Json?
+
+  companyId String?
+  company   Company? @relation(fields: [companyId], references: [id], onDelete: SetNull)
+
+  // Relacionamentos
+  iaChats       IAChat[]
+  tarefasAgenda TarefaAgenda[]
+  tagsAgenda    TagAgenda[]
+
+  @@index([companyId])
+}
+
+// Tabela de preços escalonados por quantidade
+model Custos {
+  id             String    @id @default(uuid()) @map("custo_id")
+  categoria      String
+  subcategoria   String
+  descricao      String
+  valor          Decimal
+  dataVencimento DateTime
+  dataPagamento  DateTime?
+  status         String
+  fornecedor     String
+  observacoes    String
+  recorrente     Boolean
+  centroCusto    String
+}
+
+// Contas Bancárias
+model Banco {
+  id           String   @id @default(uuid())
+  nome         String // Nome do banco (ex: "Banco do Brasil")
+  agencia      String // Agência
+  conta        String // Número da conta
+  tipo         String // "corrente" ou "poupanca"
+  saldoInicial Decimal  @default(0) // Saldo inicial ao cadastrar
+  ativo        Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  // Relacionamentos
+  transacoes           Transacoes[]
+  pagamentosAgendados  PagamentoAgendado[]
+  pagamentosFornecedor PagamentoFornecedor[]
+}
+
+// Pagamentos agendados (Agenda de Pagamentos)
+model PagamentoAgendado {
+  id             String   @id @default(uuid())
+  descricao      String
+  favorecido     String
+  valor          Decimal
+  dataVencimento DateTime
+  status         String   @default("agendado") // agendado, pago, cancelado
+  metodo         String? // PIX, Boleto, Transferência, Cartão, Dinheiro
+  bancoId        String? // Referência ao banco usado
+  banco          Banco?   @relation(fields: [bancoId], references: [id])
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([bancoId])
+}
+
+model Transacoes {
+  id        String   @id @default(uuid())
+  tipo      Int // 1 = entrada, 2 = saida
+  categoria Int
+  descricao String?
+  metodo    Int
+  status    Int // 1 = pago, 2 = pendente, 3 = atrasado
+  valor     Decimal
+  criado    DateTime @default(now())
+  bancoId   String? // Referência ao banco
+  banco     Banco?   @relation(fields: [bancoId], references: [id])
+
+  @@index([bancoId])
+}
+
+// Registro de pagamentos efetuados a fornecedores
+model PagamentoFornecedor {
+  id            String   @id @default(uuid())
+  fornecedor    String
+  descricao     String?
+  valor         Decimal
+  dataPagamento DateTime
+  metodo        String // PIX, Boleto, Transferência, Cartão, Dinheiro
+  bancoId       String? // Referência ao banco usado
+  banco         Banco?   @relation(fields: [bancoId], references: [id])
+  comprovante   String? // URL de comprovante, se existir
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([bancoId])
+}
+
+model ChatMensagem {
+  id             String   @id @default(uuid())
+  remetenteId    String
+  destinatarioId String
+  conteudo       String
+  lida           Boolean  @default(false)
+  arquivo        Json?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([remetenteId])
+  @@index([destinatarioId])
+  @@index([createdAt])
+}
+
+model ChatStatus {
+  id           String   @id @default(uuid())
+  userId       String   @unique
+  status       String   @default("offline") // online, offline, ausente
+  ultimoAcesso DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+// Modelos para o Sistema Omni WhatsApp
+model OmniContact {
+  id            String        @id // WhatsApp ID (ex: 5535981591154@s.whatsapp.net) - NÃO é UUID!
+  name          String?
+  pushName      String?
+  profilePicUrl String?
+  instanceId    String? // ID da instância a qual o contato pertence
+  instance      OmniInstance? @relation(fields: [instanceId], references: [id])
+  chats         OmniChat[]
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  @@index([instanceId])
+}
+
+model OmniChat {
+  id              String        @id // WhatsApp chat ID
+  contact         OmniContact   @relation(fields: [contactId], references: [id])
+  contactId       String
+  lastMessage     String?
+  lastMessageTime DateTime?
+  unreadCount     Int           @default(0)
+  assignedTo      String? // Nome do agente ou "Agente IA"
+  userId          String? // ID do User_System
+  isPinned        Boolean       @default(false)
+  isArchived      Boolean       @default(false)
+  status          String        @default("active") // active, closed, waiting
+  messages        OmniMessage[]
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  lead_step       String?
+
+  @@index([contactId])
+  @@index([userId])
+  @@index([lastMessageTime])
+}
+
+model OmniMessage {
+  id        String   @id @default(uuid())
+  chat      OmniChat @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  chatId    String
+  messageId String?  @unique // ID da mensagem no WhatsApp
+  sender    String // Nome do remetente ou "Você"
+  senderJid String // JID do WhatsApp
+  content   String?
+  mediaUrl  String?
+  mediaType String? // image, video, audio, document
+  fileName  String?
+  caption   String?
+  quotedMsg Json? // Mensagem citada
+  status    String   @default("PENDING") // PENDING, SENT, DELIVERED, READ
+  isFromMe  Boolean  @default(false)
+  timestamp DateTime
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([chatId])
+  @@index([messageId])
+  @@index([timestamp])
+}
+
+model OmniInstance {
+  id                String        @id @default(uuid())
+  instanceName      String        @unique
+  status            String        @default("disconnected") // connected, disconnected, connecting
+  qrCode            String?
+  phoneNumber       String?
+  profileName       String?
+  webhookUrl        String?
+  apiKey            String?
+  zapiInstanceId    String?
+  zapiInstanceToken String?
+  companyId         String?
+  company           Company?      @relation(fields: [companyId], references: [id])
+  n8nFolderId       String?
+  n8nWorkflowIds    Json? // { "AtendimentoPrincipal": "id", ... }
+  setupStatus       String        @default("pending") // pending, zapi_created, whatsapp_connected, n8n_created, ready, error
+  setupError        String?
+  contacts          OmniContact[] // Contatos associados a esta instância
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+  is_active         Boolean       @default(true)
+}
+
+// ============== CONFIGURAÇÃO VISUAL DA LOJA ==============
+
+// ============== CONTROLE DE ESTOQUE POR LOJA ==============
+
+// Tabela de Lojas
+// Estoque de produtos por loja
+// Estoque de produtos por loja (consolidado por produto pai)
+// Estoque de produtos por loja (consolidado por produto pai)
+// Arquivos de relatório/notas de estoque
+// Movimentações de estoque por loja
+// ============== SISTEMA DE IA COMPLETA ==============
+
+model IAChat {
+  id         String   @id @default(uuid())
+  userId     String   @map("user_id")
+  title      String   @default("Nova Conversa")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @default(now()) @updatedAt @map("updated_at")
+  metadata   Json?    @default("{}")
+  isArchived Boolean  @default(false) @map("is_archived")
+
+  user     User_System @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages IAMessage[]
+
+  @@index([userId])
+  @@index([updatedAt(sort: Desc)])
+  @@map("IAChat")
+}
+
+model IAMessage {
+  id            String   @id @default(uuid())
+  chatId        String   @map("chat_id")
+  role          String // 'user' | 'assistant' | 'system'
+  content       String
+  attachments   Json?    @default("[]")
+  metadata      Json?    @default("{}")
+  createdAt     DateTime @default(now()) @map("created_at")
+  sequenceOrder Int      @map("sequence_order")
+
+  chat IAChat @relation(fields: [chatId], references: [id], onDelete: Cascade)
+
+  @@index([chatId])
+  @@index([chatId, sequenceOrder])
+  @@map("IAMessage")
+}
+
+// ============== TABELAS FISCAIS (NFe) ==============
+
+// Dados da empresa para emissão de NFe
+model DadosFiscaisEmpresa {
+  id                        String    @id @default(uuid())
+  company_id                String
+  razao_social              String    @default("")
+  nome_fantasia             String    @default("")
+  cnpj                      String    @default("")
+  inscricao_estadual        String    @default("")
+  inscricao_municipal       String?
+  codigo_regime_tributario  Int       @default(1)
+  logradouro                String    @default("")
+  numero                    String    @default("")
+  complemento               String?
+  bairro                    String    @default("")
+  municipio                 String    @default("")
+  uf                        String    @default("")
+  cep                       String    @default("")
+  codigo_municipio          String?
+  codigo_pais               String?   @default("1058")
+  telefone                  String?
+  email                     String?
+  ambiente                  Int       @default(1)
+  serie                     Int       @default(1)
+  numero_nota_atual         Int       @default(1)
+  tipo_certificado          String?
+  certificado_url           String?
+  senha_certificado         String?
+  validade_certificado      DateTime?
+  serial_number_certificado String?
+  csc_id                    String?
+  csc_token                 String?
+  modelo_documento          String?   @default("55")
+  id_enotas                 String?
+  emissao_nfe_ativa         Boolean   @default(true)
+  ativo                     Boolean   @default(true)
+  created_at                DateTime  @default(now())
+  updated_at                DateTime  @default(now()) @updatedAt
+
+  @@index([company_id])
+}
+
+// Configuração fiscal padrão por empresa
+model ConfiguracaoFiscal {
+  id                             String   @id @default(uuid())
+  company_id                     String   @unique
+  tipo_emissao                   Int      @default(1)
+  forma_pagamento_padrao         Int      @default(99)
+  tipo_impressao                 Int      @default(1)
+  ncm_padrao                     String?
+  cfop_saida_estado              Int?
+  cfop_saida_fora_estado         Int?
+  cfop_entrada_estado            Int?
+  cfop_entrada_fora_estado       Int?
+  aliquota_icms_padrao           Decimal? @db.Decimal(5, 2)
+  aliquota_ipi_padrao            Decimal? @db.Decimal(5, 2)
+  aliquota_pis_padrao            Decimal? @db.Decimal(5, 2)
+  aliquota_cofins_padrao         Decimal? @db.Decimal(5, 2)
+  icms_situacao_tributaria       String?
+  icms_origem                    Int?
+  pis_situacao_tributaria        String?
+  cofins_situacao_tributaria     String?
+  percentual_aproximado_tributos Decimal? @db.Decimal(5, 2)
+  ibs_cbs_classificacao          String?
+  backup_automatico              Boolean? @default(false)
+  dias_retencao_backup           Int?
+  observacoes                    String?
+  created_at                     DateTime @default(now())
+  updated_at                     DateTime @default(now()) @updatedAt
+}
+
+// Padrões fiscais (até 4 por empresa)
+model PadraoFiscal {
+  id                       String   @id @default(uuid())
+  company_id               String
+  nome                     String   @default("")
+  ncm_padrao               String?
+  cfop_saida_estado        Int?
+  cfop_saida_fora_estado   Int?
+  cfop_entrada_estado      Int?
+  cfop_entrada_fora_estado Int?
+  principal                Boolean  @default(false)
+  ordem                    Int      @default(1)
+  created_at               DateTime @default(now())
+  updated_at               DateTime @default(now()) @updatedAt
+
+  @@index([company_id])
+}
+
+// NFes emitidas
+model NfeEmitida {
+  id                  String          @id @default(uuid())
+  company_id          String
+  fatura_id           String? // NF-e emitida a partir de uma Fatura agro (repointado de pedido_id)
+  tipo_operacao       String
+  chave_acesso        String?
+  numero              Int
+  serie               Int
+  xml_url             String?
+  pdf_url             String?
+  data_emissao        DateTime        @default(now())
+  id_enotas           String?
+  status              String          @default("pendente")
+  protocolo           String?
+  motivo_cancelamento String?
+  motivo_status       String? // motivo da rejeição (SEFAZ/eNotas)
+  chave_referenciada  String? // devolução: chave da NF-e original
+  data_cancelamento   DateTime?
+  valor_total         Decimal?        @db.Decimal(12, 2)
+  nome_cliente        String?
+  created_at          DateTime        @default(now())
+  updated_at          DateTime        @default(now()) @updatedAt
+  fatura              Fatura?         @relation(fields: [fatura_id], references: [id])
+  cartasCorrecao      CartaCorrecao[]
+  logs                NfeLog[]
+
+  @@index([company_id])
+  @@index([fatura_id])
+  @@index([data_emissao(sort: Desc)])
+}
+
+// Contador da empresa (destino do resumo mensal de NF-e por e-mail)
+model ContadorFiscal {
+  id                   String    @id @default(uuid())
+  company_id           String    @unique
+  nome                 String?
+  email                String
+  envio_mensal         Boolean   @default(false)
+  ultimo_envio_periodo String? // YYYY-MM do último resumo enviado
+  ultimo_envio_em      DateTime?
+  ultimo_envio_erro    String?
+  created_at           DateTime  @default(now())
+  updated_at           DateTime  @default(now()) @updatedAt
+}
+
+// Carta de Correção (CC-e)
+model CartaCorrecao {
+  id             String    @id @default(uuid())
+  company_id     String
+  nfe_emitida_id String
+  id_enotas      String?
+  sequencia      Int       @default(1)
+  texto_correcao String
+  status         String    @default("pendente")
+  protocolo      String?
+  data_evento    DateTime?
+  xml_url        String?
+  created_at     DateTime  @default(now())
+
+  nfeEmitida NfeEmitida @relation(fields: [nfe_emitida_id], references: [id], onDelete: Cascade)
+
+  @@index([nfe_emitida_id])
+}
+
+// Inutilização de numeração
+model Inutilizacao {
+  id             String    @id @default(uuid())
+  company_id     String
+  id_enotas      String?
+  serie          Int
+  numero_inicial Int
+  numero_final   Int
+  justificativa  String
+  status         String    @default("pendente")
+  protocolo      String?
+  xml_url        String?
+  ano            Int
+  data_evento    DateTime?
+  created_at     DateTime  @default(now())
+
+  @@index([company_id])
+}
+
+// Log de auditoria das interações com eNotas
+model NfeLog {
+  id              String   @id @default(uuid())
+  company_id      String
+  nfe_emitida_id  String?
+  acao            String
+  status_code     Int?
+  erro_codigo     String?
+  erro_mensagem   String?
+  payload_enviado String?
+  resposta_enotas String?
+  created_at      DateTime @default(now())
+
+  nfeEmitida NfeEmitida? @relation(fields: [nfe_emitida_id], references: [id])
+
+  @@index([company_id])
+  @@index([nfe_emitida_id])
+}
+
+// ============== E-COMMERCE / MARKETPLACE ==============
+
+// =====================================================================
+// NÚCLEO AGRO — Fraga Legumes (hortifrúti / mandioquinha-salsa)
+// Estoque em 2 camadas (BRUTO/BENEFICIADO) + ledger append-only.
+// Venda (baixa estoque 1x) != Fatura/NF-e (não mexe no estoque).
+// Multiempresa via companyId (mesma convenção dos modelos fiscais).
+// =====================================================================
+
+enum LoteStatus {
+  RECEBIDO
+  EM_BENEFICIAMENTO
+  BENEFICIADO
+  ENCERRADO
+}
+
+enum VendaStatus {
+  RASCUNHO
+  DESPACHADA
+  FATURADA_PARCIAL
+  FATURADA
+  CANCELADA
+}
+
+enum FaturaStatus {
+  RASCUNHO
+  EMITIDA
+  PAGA
+  CANCELADA
+}
+
+enum ContaReceberStatus {
+  ABERTA
+  PARCIAL
+  PAGA
+  VENCIDA
+}
+
+enum TipoLiquidacaoContaReceber {
+  PAGAMENTO
+  ABATIMENTO
+}
+
+enum FormaPagamentoContaReceber {
+  DINHEIRO
+  CHEQUE
+  DEPOSITO
+  CARTAO
+  PIX
+}
+
+enum CamadaEstoque {
+  BRUTO
+  BENEFICIADO
+}
+
+enum TipoMovimento {
+  ENTRADA_COMPRA
+  ENTRADA_MANUAL
+  BENEF_SAIDA_BRUTO
+  BENEF_ENTRADA_LIQ
+  SAIDA_VENDA
+  SAIDA_MANUAL
+  PERDA
+  AJUSTE
+  DEVOLUCAO
+}
+
+model ProdutoAgro {
+  id             String   @id @default(uuid())
+  companyId      String
+  nome           String
+  categoria      String?
+  unidadeCompra  String   @default("caixa") // camada BRUTO
+  unidadeVenda   String   @default("kg") // camada BENEFICIADO
+  fatorConversao Decimal  @default(0) @db.Decimal(12, 3) // kg estimado por caixa
+  estoqueMinimo  Decimal  @default(0) @db.Decimal(12, 3) // em kg (alerta)
+  ativo          Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @default(now()) @updatedAt
+
+  lotes               Lote[]
+  movimentacoes       MovimentacaoEstoque[]
+  vendaItens          VendaItem[]
+  faturaItens         FaturaItem[]
+  beneficiamentoItens BeneficiamentoItem[]
+
+  @@index([companyId])
+  @@map("produtos")
+}
+
+model Cliente {
+  id                        String   @id @default(uuid())
+  companyId                 String
+  codigo                    Int
+  nome                      String
+  cnpj                      String?
+  cpf                       String?
+  tipoPessoa                String? // 'F' | 'J' — usado pela NFe
+  inscricaoEstadual         String?
+  inscricaoMunicipal        String?
+  telefone                  String?
+  email                     String?
+  cep                       String?
+  logradouro                String?
+  numero                    String?
+  complemento               String?
+  bairro                    String?
+  municipio                 String?
+  uf                        String? // 2 chars
+  codigoMunicipio           String? // IBGE 7 dígitos
+  indicadorContribuinteICMS String?  @default("NaoContribuinte")
+  suframa                   String?
+  prazoPagamentoDias        Int      @default(0) // ex.: 15
+  cicloFaturamento          String   @default("avulso") // avulso | semanal | quinzenal | mensal
+  faturaPorRomaneio         Boolean  @default(false) // ex.: MAP Frutas = true
+  ativo                     Boolean  @default(true)
+  createdAt                 DateTime @default(now())
+  updatedAt                 DateTime @default(now()) @updatedAt
+
+  vendas  Venda[]
+  faturas Fatura[]
+
+  @@unique([companyId, codigo])
+  @@index([companyId])
+  @@map("clientes")
+}
+
+// Catálogo de bandejas que a operação reconhece no dia a dia. O código é
+// sequencial dentro da empresa e não é reutilizado, mesmo se o tipo for
+// desativado futuramente.
+model TipoBandeja {
+  id           String   @id @default(uuid())
+  companyId    String
+  codigo       Int
+  nome         String
+  pesoBandejaG Decimal  @db.Decimal(10, 2)
+  ativo        Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @default(now()) @updatedAt
+
+  beneficiamentoItens BeneficiamentoItem[]
+  vendaItens          VendaItem[]
+
+  @@unique([companyId, codigo])
+  @@unique([companyId, nome, pesoBandejaG])
+  @@index([companyId])
+  @@map("tipos_bandeja")
+}
+
+model CodigoSequencia {
+  id        String   @id @default(uuid())
+  companyId String
+  entidade  String
+  proximo   Int      @default(1)
+  updatedAt DateTime @default(now()) @updatedAt
+
+  @@unique([companyId, entidade])
+  @@map("codigos_sequencia")
+}
+
+model Fornecedor {
+  id        String   @id @default(uuid())
+  companyId String
+  nome      String
+  documento String?
+  ativo     Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  lotes      Lote[]
+  pagamentos FornecedorPagamento[]
+
+  @@index([companyId])
+  @@map("fornecedores")
+}
+
+// Pagamentos feitos a um fornecedor (contas a pagar do agro). Saldo devedor =
+// total comprado (soma dos lotes com preço) − soma dos pagamentos. Não é
+// amarrado a um lote específico: ela paga o fornecedor no geral.
+model FornecedorPagamento {
+  id            String   @id @default(uuid())
+  companyId     String
+  fornecedorId  String
+  loteId        String? // opcional: pagamento da roça de um lote específico
+  valor         Decimal  @db.Decimal(14, 2)
+  dataPagamento DateTime @db.Date
+  metodo        String? // PIX, Dinheiro, Transferência, Boleto, Cartão
+  observacoes   String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @default(now()) @updatedAt
+
+  fornecedor Fornecedor @relation(fields: [fornecedorId], references: [id])
+  lote       Lote?      @relation(fields: [loteId], references: [id])
+
+  @@index([companyId])
+  @@index([fornecedorId])
+  @@index([loteId])
+  @@map("fornecedor_pagamentos")
+}
+
+model Lote {
+  id                 String     @id @default(uuid())
+  companyId          String
+  produtoId          String
+  fornecedorId       String?
+  codigo             String? // etiqueta/identificação
+  dataRecebimento    DateTime   @default(now())
+  qtdCaixasRecebidas Decimal    @db.Decimal(12, 3) // bruto recebido (caixas)
+  precoCaixa         Decimal?   @db.Decimal(14, 2) // R$ pago por caixa (custo da compra); total = preço × caixas
+  fatorConversao     Decimal    @db.Decimal(12, 3) // kg/caixa usado neste lote
+  kgBrutoEstimado    Decimal    @db.Decimal(12, 3) // = caixas * fator
+  kgBeneficiadoTotal Decimal    @default(0) @db.Decimal(12, 3) // acumulado líquido
+  kgMermaTotal       Decimal    @default(0) @db.Decimal(12, 3) // perda acumulada
+  caixasBeneficiadas Decimal    @default(0) @db.Decimal(12, 3) // acumulado processado
+  status             LoteStatus @default(RECEBIDO)
+  observacoes        String?
+  createdAt          DateTime   @default(now())
+  updatedAt          DateTime   @default(now()) @updatedAt
+
+  produto             ProdutoAgro           @relation(fields: [produtoId], references: [id])
+  fornecedor          Fornecedor?           @relation(fields: [fornecedorId], references: [id])
+  pagamentos          FornecedorPagamento[]
+  beneficiamentos     Beneficiamento[]
+  beneficiamentoItens BeneficiamentoItem[]
+  movimentacoes       MovimentacaoEstoque[]
+  vendaItens          VendaItem[]
+
+  @@index([companyId])
+  @@index([produtoId])
+  @@index([status])
+  @@map("lotes")
+}
+
+model Beneficiamento {
+  id                String   @id @default(uuid())
+  companyId         String
+  loteId            String? // nullable: sessões multi-linha usam os itens; sessões single-lote continuam aqui
+  data              DateTime @default(now())
+  caixasProcessadas Decimal  @db.Decimal(12, 3) // caixas que entraram nessa sessão (total agregado)
+  kgLiquidoGerado   Decimal  @db.Decimal(12, 3) // quilos prontos pra venda (pesado / total agregado)
+  kgMerma           Decimal  @default(0) @db.Decimal(12, 3) // perda dessa sessão
+  funcionarioNome   String? // produtor que fez o beneficiamento (Carlos, Janaína, ...) — controle de produção do dia
+  usuarioId         String?
+  observacoes       String?
+  createdAt         DateTime @default(now())
+
+  lote  Lote?                @relation(fields: [loteId], references: [id], onDelete: Cascade)
+  itens BeneficiamentoItem[]
+
+  @@index([companyId])
+  @@index([loteId])
+  @@map("beneficiamentos")
+}
+
+// ITENS de uma sessão de beneficiamento — a saída em bandejas que a cliente conta
+// (ex.: "3 mil bandejas amarela M53, 2 mil B2 de 400, 3 mil B2 de 500").
+// Cada linha pode vir de um lote/produto diferente (multi-produto/lote).
+model BeneficiamentoItem {
+  id                 String   @id @default(uuid())
+  companyId          String
+  beneficiamentoId   String
+  loteId             String? // lote de origem da linha (multi-lote); null = avulso/sem lote
+  produtoId          String? // produto/grade de saída; null = usa o produto do lote da linha
+  tipoBandejaId      String?
+  tipo               String? // rótulo livre da grade (ex.: Amarela, B2, M53)
+  pesoBandejaG       Decimal? @db.Decimal(10, 2) // gramas por bandeja (400, 500)
+  quantidadeBandejas Decimal  @default(0) @db.Decimal(14, 3)
+  caixasConsumidas   Decimal? @db.Decimal(14, 3) // caixas de BRUTO consumidas desta linha (opcional)
+  kgLiquido          Decimal  @default(0) @db.Decimal(14, 3) // kg de saída da linha (pesado ou derivado das bandejas)
+  createdAt          DateTime @default(now())
+
+  beneficiamento Beneficiamento @relation(fields: [beneficiamentoId], references: [id], onDelete: Cascade)
+  lote           Lote?          @relation(fields: [loteId], references: [id], onDelete: SetNull)
+  produto        ProdutoAgro?   @relation(fields: [produtoId], references: [id], onDelete: Restrict)
+  tipoBandeja    TipoBandeja?   @relation(fields: [tipoBandejaId], references: [id], onDelete: SetNull)
+
+  @@index([companyId])
+  @@index([beneficiamentoId])
+  @@index([loteId])
+  @@index([produtoId])
+  @@index([tipoBandejaId])
+  @@map("beneficiamento_itens")
+}
+
+// LEDGER append-only — fonte da verdade do estoque
+model MovimentacaoEstoque {
+  id         String        @id @default(uuid())
+  companyId  String
+  produtoId  String
+  loteId     String?
+  camada     CamadaEstoque
+  tipo       TipoMovimento
+  quantidade Decimal       @db.Decimal(14, 3) // sinal: + entra, - sai
+  unidade    String // caixa | kg
+  origemTipo String? // 'venda' | 'beneficiamento' | 'lote' | 'ajuste' | 'fatura'
+  origemId   String? // id do registro que originou
+  usuarioId  String?
+  observacao String?
+  data       DateTime      @default(now())
+
+  produto ProdutoAgro @relation(fields: [produtoId], references: [id])
+  lote    Lote?       @relation(fields: [loteId], references: [id])
+
+  @@index([companyId])
+  @@index([produtoId, camada])
+  @@index([loteId])
+  @@map("movimentacoes_estoque")
+}
+
+// VENDA = saída física (baixa estoque 1x)
+model Venda {
+  id                   String      @id @default(uuid())
+  companyId            String
+  clienteId            String
+  dataSaida            DateTime    @default(now())
+  vendedorId           String?
+  localVenda           String?
+  status               VendaStatus @default(RASCUNHO)
+  valorEstimado        Decimal     @default(0) @db.Decimal(14, 2)
+  faturaId             String? // preenchido quando entra numa nota
+  observacoes          String?
+  emissaoNfeDesativada Boolean     @default(false)
+  descricaoEmissaoNfe  String?
+  createdAt            DateTime    @default(now())
+  updatedAt            DateTime    @default(now()) @updatedAt
+
+  cliente Cliente     @relation(fields: [clienteId], references: [id])
+  fatura  Fatura?     @relation(fields: [faturaId], references: [id])
+  itens   VendaItem[]
+
+  @@index([companyId])
+  @@index([clienteId])
+  @@index([status])
+  @@map("vendas")
+}
+
+model VendaItem {
+  id                    String   @id @default(uuid())
+  vendaId               String
+  produtoId             String
+  loteId                String?
+  tipoBandejaId         String?
+  qtdKg                 Decimal  @db.Decimal(14, 3) // baixa do estoque BENEFICIADO (derivado de unidade/quantidade)
+  unidade               String   @default("kg") // "BJ" (bandeja) | "CX" (caixa) | "kg" — unidade do jeito da cliente
+  quantidade            Decimal? @db.Decimal(14, 3) // qtd na unidade acima (ex.: 1000 BJ)
+  pesoBandejaG          Decimal? @db.Decimal(10, 2) // gramas por bandeja (500, 400) nas linhas BJ
+  precoUnitarioEstimado Decimal  @default(0) @db.Decimal(14, 2)
+  totalEstimado         Decimal  @default(0) @db.Decimal(14, 2)
+
+  venda       Venda        @relation(fields: [vendaId], references: [id], onDelete: Cascade)
+  produto     ProdutoAgro  @relation(fields: [produtoId], references: [id])
+  lote        Lote?        @relation(fields: [loteId], references: [id])
+  tipoBandeja TipoBandeja? @relation(fields: [tipoBandejaId], references: [id], onDelete: SetNull)
+  faturaItens FaturaItem[]
+
+  @@index([vendaId])
+  @@index([tipoBandejaId])
+  @@map("venda_itens")
+}
+
+// FATURA / NOTA = consolida vendas/romaneio (NÃO mexe no estoque)
+model Fatura {
+  id            String       @id @default(uuid())
+  companyId     String
+  clienteId     String
+  periodoInicio DateTime?    @db.Date
+  periodoFim    DateTime?    @db.Date
+  dataEmissao   DateTime?
+  status        FaturaStatus @default(RASCUNHO)
+  numeroNfe     String?
+  chaveNfe      String?
+  enotasId      String?
+  valorTotal    Decimal      @default(0) @db.Decimal(14, 2)
+  vencimento    DateTime?    @db.Date
+  observacoes   String?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @default(now()) @updatedAt
+
+  cliente       Cliente        @relation(fields: [clienteId], references: [id])
+  itens         FaturaItem[]
+  vendas        Venda[]
+  contasReceber ContaReceber[]
+  nfesEmitidas  NfeEmitida[]
+
+  @@index([companyId])
+  @@index([clienteId])
+  @@map("faturas")
+}
+
+model FaturaItem {
+  id            String  @id @default(uuid())
+  faturaId      String
+  produtoId     String
+  vendaItemId   String? // rastreio p/ reconciliação
+  qtdKg         Decimal @db.Decimal(14, 3) // peso do romaneio (base do estoque/reconciliação)
+  precoUnitario Decimal @db.Decimal(14, 2) // preço por kg equivalente (total ÷ kg)
+  total         Decimal @db.Decimal(14, 2)
+  // Unidade em que o cliente comprou — é o que vai para a NF-e (uCom/qCom/vUnCom).
+  unidade       String   @default("kg") // "BJ" (bandeja) | "CX" (caixa) | "kg"
+  quantidade    Decimal? @db.Decimal(14, 3) // qtd na unidade acima (ex.: 880 BJ)
+  pesoBandejaG  Decimal? @db.Decimal(10, 2) // gramas por bandeja (400, 500) nas linhas BJ
+  precoUnidade  Decimal? @db.Decimal(14, 4) // preço por unidade acima (ex.: R$ 1,50/BJ)
+
+  fatura    Fatura      @relation(fields: [faturaId], references: [id], onDelete: Cascade)
+  produto   ProdutoAgro @relation(fields: [produtoId], references: [id])
+  vendaItem VendaItem?  @relation(fields: [vendaItemId], references: [id])
+
+  @@index([faturaId])
+  @@map("fatura_itens")
+}
+
+model ContaReceber {
+  id            String             @id @default(uuid())
+  companyId     String
+  faturaId      String
+  clienteId     String
+  valor         Decimal            @db.Decimal(14, 2)
+  vencimento    DateTime           @db.Date
+  status        ContaReceberStatus @default(ABERTA)
+  valorPago     Decimal            @default(0) @db.Decimal(14, 2)
+  valorAbatido  Decimal            @default(0) @db.Decimal(14, 2)
+  dataPagamento DateTime?
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @default(now()) @updatedAt
+
+  fatura      Fatura                   @relation(fields: [faturaId], references: [id])
+  pagamentos  ContaReceberPagamento[]
+  liquidacoes LiquidacaoContaReceber[]
+
+  @@index([companyId])
+  @@index([faturaId])
+  @@index([status])
+  @@map("contas_receber")
+}
+
+model ContaReceberPagamento {
+  id             String   @id @default(uuid())
+  companyId      String
+  contaReceberId String
+  valor          Decimal  @db.Decimal(14, 2)
+  saldoApos      Decimal  @db.Decimal(14, 2)
+  dataPagamento  DateTime @db.Date
+  metodo         String?
+  observacoes    String?
+  createdAt      DateTime @default(now())
+
+  contaReceber ContaReceber @relation(fields: [contaReceberId], references: [id], onDelete: Cascade)
+
+  @@index([companyId])
+  @@index([contaReceberId])
+  @@map("contas_receber_pagamentos")
+}
+
+model LiquidacaoContaReceber {
+  id                String                      @id @default(uuid())
+  contaReceberId    String
+  companyId         String
+  tipo              TipoLiquidacaoContaReceber
+  formaPagamento    FormaPagamentoContaReceber?
+  chaveIdempotencia String
+  valor             Decimal                     @db.Decimal(14, 2)
+  data              DateTime
+  observacao        String?
+  createdAt         DateTime                    @default(now())
+
+  contaReceber ContaReceber @relation(fields: [contaReceberId], references: [id], onDelete: Restrict)
+
+  @@unique([companyId, chaveIdempotencia])
+  @@index([contaReceberId, data])
+  @@index([companyId, data])
+  @@map("liquidacoes_contas_receber")
+}
+
+// Quadro de funcionários (produtores) — usado no Controle de Produção do Dia
+model Funcionario {
+  id        String   @id @default(uuid())
+  companyId String
+  nome      String
+  ativo     Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  @@index([companyId])
+  @@map("funcionarios")
+}
+
+// Info por dia: meta de produção + contadores da folha de pedidos (rodapé)
+model MetaDia {
+  id             String   @id @default(uuid())
+  companyId      String
+  data           DateTime @db.Date
+  metaProducaoKg Decimal  @default(0) @db.Decimal(12, 3)
+  camaraFria     String?
+  percas         String?
+  tocoMiudas     String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @default(now()) @updatedAt
+
+  @@unique([companyId, data])
+  @@map("meta_dia")
+}
+
+// ===== Agenda Semanal (pessoal por usuário) =====
+enum PrioridadeTarefa {
+  ALTA
+  MEDIA
+  BAIXA
+}
+
+enum StatusTarefa {
+  A_FAZER
+  EM_ANDAMENTO
+  CONCLUIDO
+}
+
+// Card da agenda: o que fazer, em qual dia/horário, com cor e flags
+model TarefaAgenda {
+  id         String           @id @default(uuid())
+  companyId  String
+  userId     String
+  title      String
+  cor        String // hex "#RRGGBB"
+  date       DateTime // dia (armazenar T00:00:00.000Z)
+  startTime  String // "HH:mm"
+  endTime    String? // "HH:mm"; null => 1h default
+  prioridade PrioridadeTarefa @default(MEDIA)
+  status     StatusTarefa     @default(A_FAZER)
+  completed  Boolean          @default(false)
+  ordem      Int              @default(0) // lane de sobreposição
+  createdAt  DateTime         @default(now())
+  updatedAt  DateTime         @updatedAt
+
+  tags TarefaAgendaTag[]
+
+  user    User_System @relation(fields: [userId], references: [id], onDelete: Cascade)
+  company Company     @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@index([companyId])
+  @@index([userId])
+  @@index([userId, date])
+  @@map("tarefa_agenda")
+}
+
+// Tag/etiqueta customizada do usuário (nome + cor)
+model TagAgenda {
+  id        String   @id @default(uuid())
+  companyId String
+  userId    String
+  nome      String
+  cor       String // hex
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tarefas TarefaAgendaTag[]
+
+  user    User_System @relation(fields: [userId], references: [id], onDelete: Cascade)
+  company Company     @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  @@unique([companyId, userId, nome])
+  @@index([userId])
+  @@map("tag_agenda")
+}
+
+// Junção N:N entre TarefaAgenda e TagAgenda
+model TarefaAgendaTag {
+  tarefaId String
+  tagId    String
+
+  tarefa TarefaAgenda @relation(fields: [tarefaId], references: [id], onDelete: Cascade)
+  tag    TagAgenda    @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([tarefaId, tagId])
+  @@map("tarefa_agenda_tag")
+}

@@ -1,0 +1,448 @@
+{
+	"name": "Previas_{{COMPANY_NAME}}",
+	"nodes": [
+		{
+			"parameters": {
+				"workflowInputs": {
+					"values": [
+						{ "name": "nome_produto_e_cor" },
+						{ "name": "url_logo" },
+						{ "name": "telefone" },
+						{ "name": "tipo_gravacao" },
+						{ "name": "texto_gravacao" }
+					]
+				}
+			},
+			"type": "n8n-nodes-base.executeWorkflowTrigger",
+			"typeVersion": 1.1,
+			"position": [-752, 1760],
+			"id": "f8747341-9c3e-4894-80b8-7794c8b60d3e",
+			"name": "When Executed by Another Workflow"
+		},
+		{
+			"parameters": {
+				"jsCode": "// ============================================================\n// PREPARAÇÃO DE DADOS — IAPrevias v3.1\n// Normaliza inputs, separa cor do nome e auto-corrige tipo\n// ============================================================\n\nconst input = $('When Executed by Another Workflow').item.json;\n\nconst nomeProdutoCor = (input.nome_produto_e_cor || '').trim();\nconst urlLogo        = (input.url_logo           || '').trim();\nconst telefone       = (input.telefone           || '').trim();\nconst tipoRaw        = (input.tipo_gravacao      || '').trim().toLowerCase();\nconst textoGravacao  = (input.texto_gravacao     || '').trim();\n\nif (!nomeProdutoCor) throw new Error('nome_produto_e_cor está vazio');\n\nconst temLogo  = urlLogo.length > 0;\nconst temTexto = textoGravacao.length > 0;\n\nlet tipo;\nif (tipoRaw === 'logo_e_texto') {\n  if (temLogo && temTexto) tipo = 'logo_e_texto';\n  else if (temLogo) tipo = 'logo';\n  else if (temTexto) tipo = 'texto';\n  else throw new Error('tipo_gravacao é \"logo_e_texto\" mas ambos vazios.');\n} else if (tipoRaw === 'logo' || tipoRaw === 'image') {\n  if (temLogo) tipo = 'logo';\n  else if (temTexto) tipo = 'texto';\n  else throw new Error('tipo_gravacao é \"logo\" mas dados vazios.');\n} else if (tipoRaw === 'fotogravacao' || tipoRaw === 'foto' || tipoRaw === 'retrato') {\n  if (temLogo) tipo = 'fotogravacao';\n  else throw new Error('tipo_gravacao é \"fotogravacao\" mas url_logo vazio.');\n} else if (tipoRaw === 'texto') {\n  if (temTexto) tipo = 'texto';\n  else if (temLogo) tipo = 'logo';\n  else throw new Error('tipo_gravacao é \"texto\" mas dados vazios.');\n} else {\n  if (temLogo && temTexto) tipo = 'logo_e_texto';\n  else if (temTexto) tipo = 'texto';\n  else if (temLogo) tipo = 'logo';\n  else throw new Error('tipo_gravacao não reconhecido e nenhum dado disponível.');\n}\n\nconst CORES = ['preto','preta','branco','branca','inox','prata','azul','vermelho','vermelha','rosa','verde','amarelo','amarela','laranja','dourado','dourada','roxo','roxa','cinza','marrom','nude','transparente','chumbo'];\nfunction normaliza(str) {\n  return str.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9 ]/g, '').replace(/\\s+/g, ' ').trim();\n}\nconst nomeCompleto = normaliza(nomeProdutoCor);\nconst nomeSemCor = nomeCompleto.split(' ').filter(t => !CORES.includes(t)).join(' ').trim() || nomeCompleto;\n\nreturn [{ json: { nome_produto_e_cor: nomeProdutoCor, nome_normalizado: nomeCompleto, nome_sem_cor: nomeSemCor, url_logo: urlLogo, telefone, tipo, texto_gravacao: textoGravacao } }];"
+			},
+			"type": "n8n-nodes-base.code",
+			"typeVersion": 2,
+			"position": [-528, 1760],
+			"id": "8525118b-afa1-4aa8-8e6a-8187c8b5f3ba",
+			"name": "PreparaInputs"
+		},
+		{
+			"parameters": {
+				"url": "=https://www.metalaserpersonalizados.com/api/public/produto-imagem",
+				"sendQuery": true,
+				"queryParameters": {
+					"parameters": [
+						{ "name": "nome", "value": "={{ $json.nome_normalizado }}" }
+					]
+				},
+				"options": { "response": { "response": {} }, "timeout": 15000 }
+			},
+			"type": "n8n-nodes-base.httpRequest",
+			"typeVersion": 4.3,
+			"position": [-304, 1760],
+			"id": "c4400b20-a9f9-41c1-88eb-13990c590e62",
+			"name": "BuscaImagemProduto"
+		},
+		{
+			"parameters": {
+				"jsCode": "const prep = $('PreparaInputs').item.json;\nconst apiRes = $input.item.json;\nconst payload = Array.isArray(apiRes) ? apiRes[0] : apiRes;\nlet imagemProduto = payload?.data?.imageUrl || payload?.imageUrl || payload?.imagem || payload?.url || payload?.image || null;\nif (!imagemProduto && prep.nome_sem_cor && prep.nome_sem_cor !== prep.nome_normalizado) {\n  try {\n    const fbUrl = `https://www.metalaserpersonalizados.com/api/public/produto-imagem?nome=${encodeURIComponent(prep.nome_sem_cor)}`;\n    const fbRes = await this.helpers.httpRequest({ method: 'GET', url: fbUrl, timeout: 10000 });\n    const fb = Array.isArray(fbRes) ? fbRes[0] : fbRes;\n    imagemProduto = fb?.data?.imageUrl || fb?.imageUrl || null;\n  } catch (e) { console.warn(`[MergeApiData] Fallback falhou: ${e.message}`); }\n}\nif (!imagemProduto) throw new Error(`API nao retornou imageUrl para: \"${prep.nome_normalizado}\". Resposta: ${JSON.stringify(payload)}`);\nconst productName = payload?.data?.productName || prep.nome_produto_e_cor;\nconst variantColor = payload?.data?.variantColor || '';\nreturn [{ json: { ...prep, imagem_produto: imagemProduto, product_name: productName, variant_color: variantColor } }];"
+			},
+			"type": "n8n-nodes-base.code",
+			"typeVersion": 2,
+			"position": [-96, 1760],
+			"id": "8a22bd16-47f9-4139-92bb-65d5f6c08e16",
+			"name": "MergeApiData"
+		},
+		{
+			"parameters": {
+				"rules": {
+					"values": [
+						{
+							"conditions": {
+								"options": {
+									"caseSensitive": false,
+									"leftValue": "",
+									"typeValidation": "strict",
+									"version": 2
+								},
+								"conditions": [
+									{
+										"leftValue": "={{ $json.tipo }}",
+										"rightValue": "logo",
+										"operator": { "type": "string", "operation": "equals" }
+									}
+								],
+								"combinator": "and"
+							},
+							"renameOutput": "Logo"
+						},
+						{
+							"conditions": {
+								"options": {
+									"caseSensitive": false,
+									"leftValue": "",
+									"typeValidation": "strict",
+									"version": 2
+								},
+								"conditions": [
+									{
+										"leftValue": "={{ $json.tipo }}",
+										"rightValue": "texto",
+										"operator": { "type": "string", "operation": "equals" }
+									}
+								],
+								"combinator": "and"
+							},
+							"renameOutput": "Texto"
+						},
+						{
+							"conditions": {
+								"options": {
+									"caseSensitive": false,
+									"leftValue": "",
+									"typeValidation": "strict",
+									"version": 2
+								},
+								"conditions": [
+									{
+										"leftValue": "={{ $json.tipo }}",
+										"rightValue": "logo_e_texto",
+										"operator": { "type": "string", "operation": "equals" }
+									}
+								],
+								"combinator": "and"
+							},
+							"renameOutput": "Logo + Texto"
+						},
+						{
+							"conditions": {
+								"options": {
+									"caseSensitive": true,
+									"leftValue": "",
+									"typeValidation": "strict",
+									"version": 2
+								},
+								"conditions": [
+									{
+										"id": "a08e0edb",
+										"leftValue": "={{ $json.tipo }}",
+										"rightValue": "fotogravacao",
+										"operator": { "type": "string", "operation": "equals" }
+									}
+								],
+								"combinator": "and"
+							},
+							"renameOutput": true,
+							"outputKey": "Fotogravacao"
+						}
+					]
+				},
+				"options": {}
+			},
+			"type": "n8n-nodes-base.switch",
+			"typeVersion": 3.2,
+			"position": [128, 1760],
+			"id": "980fd3d8-8337-4e87-ba69-b700f679f249",
+			"name": "Tipo de Gravação"
+		},
+		{
+			"parameters": {
+				"method": "POST",
+				"url": "https://openrouter.ai/api/v1/chat/completions",
+				"sendHeaders": true,
+				"headerParameters": {
+					"parameters": [
+						{
+							"name": "Authorization",
+							"value": "Bearer {{OPENROUTER_API_KEY}}"
+						},
+						{ "name": "Content-Type", "value": "application/json" }
+					]
+				},
+				"sendBody": true,
+				"specifyBody": "json",
+				"jsonBody": "={\n  \"model\": \"google/gemini-3.1-flash-image-preview\",\n  \"messages\": [{\"role\": \"user\", \"content\": [{\"type\": \"text\", \"text\": \"You are a laser engraving mockup generator. Apply the customer's logo onto the product as a photorealistic laser engraving preview. Reproduce the logo with 100% fidelity - every letter, word, icon exactly as shown. Convert to metallic silver/inox tone. Simulate CO2/fiber laser engraving etched 0.2-0.4mm into surface. Center on main engravable surface, 50-70% of available area. Keep original product photo exactly as-is. Output: Photorealistic 1:1 high resolution.\"}, {\"type\": \"image_url\", \"image_url\": {\"url\": \"{{ $json.imagem_produto }}\"}}, {\"type\": \"image_url\", \"image_url\": {\"url\": \"{{ $json.url_logo }}\"}}]}],\n  \"modalities\": [\"image\", \"text\"],\n  \"image_config\": {\"aspect_ratio\": \"1:1\"}\n}",
+				"options": { "timeout": 90000 }
+			},
+			"type": "n8n-nodes-base.httpRequest",
+			"typeVersion": 4.3,
+			"position": [352, 1536],
+			"id": "bf04244d-1b81-441b-bfd6-439778a96296",
+			"name": "GeminiLogoEngraving"
+		},
+		{
+			"parameters": {
+				"jsCode": "const res = $input.item.json;\nconst url = res?.choices?.[0]?.message?.content?.[0]?.image_url?.url || res?.choices?.[0]?.message?.images?.[0]?.image_url?.url || res?.choices?.[0]?.message?.images?.[0]?.url || null;\nif (!url) throw new Error('Gemini não retornou imagem (logo). Resposta: ' + JSON.stringify(res?.choices?.[0]?.message));\nreturn [{ json: { imagem_gerada: url } }];"
+			},
+			"type": "n8n-nodes-base.code",
+			"typeVersion": 2,
+			"position": [592, 1536],
+			"id": "28f9d20c-de3f-44b7-9d14-0c55b1043df3",
+			"name": "ExtraiUrlLogo"
+		},
+		{
+			"parameters": {
+				"method": "POST",
+				"url": "https://openrouter.ai/api/v1/chat/completions",
+				"sendHeaders": true,
+				"headerParameters": {
+					"parameters": [
+						{
+							"name": "Authorization",
+							"value": "Bearer {{OPENROUTER_API_KEY}}"
+						},
+						{ "name": "Content-Type", "value": "application/json" }
+					]
+				},
+				"sendBody": true,
+				"specifyBody": "json",
+				"jsonBody": "={\n  \"model\": \"google/gemini-3.1-flash-image-preview\",\n  \"messages\": [{\"role\": \"user\", \"content\": [{\"type\": \"text\", \"text\": \"You are a laser engraving mockup generator. Generate photorealistic text laser engraving preview. TEXT TO ENGRAVE: {{ $('PreparaInputs').item.json.texto_gravacao }}. Engrave EXACTLY as provided. Use clean elegant font. Metallic silver/inox tone. Simulate CO2/fiber laser engraving etched 0.2-0.4mm into surface. Center on main engravable surface. Keep original product photo exactly as-is. Output: Photorealistic 1:1 high resolution.\"}, {\"type\": \"image_url\", \"image_url\": {\"url\": \"{{ $json.imagem_produto }}\"}}]}],\n  \"modalities\": [\"image\", \"text\"],\n  \"image_config\": {\"aspect_ratio\": \"1:1\"}\n}",
+				"options": { "timeout": 90000 }
+			},
+			"type": "n8n-nodes-base.httpRequest",
+			"typeVersion": 4.3,
+			"position": [352, 1776],
+			"id": "83a9e2da-1ed4-44c3-83bf-738b4ff0cead",
+			"name": "GeminiTextoEngraving"
+		},
+		{
+			"parameters": {
+				"jsCode": "const res = $input.item.json;\nconst url = res?.choices?.[0]?.message?.content?.[0]?.image_url?.url || res?.choices?.[0]?.message?.images?.[0]?.image_url?.url || res?.choices?.[0]?.message?.images?.[0]?.url || null;\nif (!url) throw new Error('Gemini não retornou imagem (texto). Resposta: ' + JSON.stringify(res?.choices?.[0]?.message));\nreturn [{ json: { imagem_gerada: url } }];"
+			},
+			"type": "n8n-nodes-base.code",
+			"typeVersion": 2,
+			"position": [592, 1776],
+			"id": "6f02d227-9838-4cfe-85f4-5b573d22ab54",
+			"name": "ExtraiUrlTexto"
+		},
+		{
+			"parameters": {
+				"method": "POST",
+				"url": "https://openrouter.ai/api/v1/chat/completions",
+				"sendHeaders": true,
+				"headerParameters": {
+					"parameters": [
+						{
+							"name": "Authorization",
+							"value": "Bearer {{OPENROUTER_API_KEY}}"
+						},
+						{ "name": "Content-Type", "value": "application/json" }
+					]
+				},
+				"sendBody": true,
+				"specifyBody": "json",
+				"jsonBody": "={\n  \"model\": \"google/gemini-3.1-flash-image-preview\",\n  \"messages\": [{\"role\": \"user\", \"content\": [{\"type\": \"text\", \"text\": \"You are a laser engraving mockup generator. Apply BOTH the customer's logo AND text onto the product. STEP 1: Engrave the logo with 100% fidelity in UPPER-CENTER area (55-65% of space). STEP 2: Add text BELOW the logo: {{ $('PreparaInputs').item.json.texto_gravacao }}. Both in metallic silver/inox tone. Simulate CO2/fiber laser. Keep original product photo exactly as-is. Output: Photorealistic 1:1 high resolution.\"}, {\"type\": \"image_url\", \"image_url\": {\"url\": \"{{ $json.imagem_produto }}\"}}, {\"type\": \"image_url\", \"image_url\": {\"url\": \"{{ $json.url_logo }}\"}}]}],\n  \"modalities\": [\"image\", \"text\"],\n  \"image_config\": {\"aspect_ratio\": \"1:1\"}\n}",
+				"options": { "timeout": 90000 }
+			},
+			"type": "n8n-nodes-base.httpRequest",
+			"typeVersion": 4.3,
+			"position": [352, 2016],
+			"id": "d2858180-499a-47de-986a-26597c3a69b8",
+			"name": "GeminiLogoTextoEngraving"
+		},
+		{
+			"parameters": {
+				"jsCode": "const res = $input.item.json;\nconst url = res?.choices?.[0]?.message?.content?.[0]?.image_url?.url || res?.choices?.[0]?.message?.images?.[0]?.image_url?.url || res?.choices?.[0]?.message?.images?.[0]?.url || null;\nif (!url) throw new Error('Gemini não retornou imagem (logo+texto). Resposta: ' + JSON.stringify(res?.choices?.[0]?.message));\nreturn [{ json: { imagem_gerada: url } }];"
+			},
+			"type": "n8n-nodes-base.code",
+			"typeVersion": 2,
+			"position": [592, 2016],
+			"id": "b2071619-ab25-4ac5-8442-900e29f5e642",
+			"name": "ExtraiUrlLogoTexto"
+		},
+		{
+			"parameters": {
+				"method": "POST",
+				"url": "https://openrouter.ai/api/v1/chat/completions",
+				"sendHeaders": true,
+				"headerParameters": {
+					"parameters": [
+						{
+							"name": "Authorization",
+							"value": "Bearer {{OPENROUTER_API_KEY}}"
+						},
+						{ "name": "Content-Type", "value": "application/json" }
+					]
+				},
+				"sendBody": true,
+				"specifyBody": "json",
+				"jsonBody": "={\n  \"model\": \"google/gemini-3.1-flash-image-preview\",\n  \"messages\": [{\"role\": \"user\", \"content\": [{\"type\": \"text\", \"text\": \"You are a PHOTO ENGRAVING (fotogravação) specialist. Generate hyper-realistic photo engraving preview. Convert the photograph into halftone pattern with fine dot-matrix. Maintain full grayscale tonal range. Preserve ALL fine details. Metallic inox/silver tones. CO2/fiber laser texture. Center on main surface, 60-80% of available area. Keep original product photo exactly as-is. Output: Ultra-high resolution 1:1.\"}, {\"type\": \"image_url\", \"image_url\": {\"url\": \"{{ $json.imagem_produto }}\"}}, {\"type\": \"image_url\", \"image_url\": {\"url\": \"{{ $json.url_logo }}\"}}]}],\n  \"modalities\": [\"image\", \"text\"],\n  \"image_config\": {\"aspect_ratio\": \"1:1\"}\n}",
+				"options": { "timeout": 90000 }
+			},
+			"type": "n8n-nodes-base.httpRequest",
+			"typeVersion": 4.3,
+			"position": [352, 2272],
+			"id": "0866af2a-b5db-4f46-86d6-72cff6fa53c3",
+			"name": "GeminiFotogravacao"
+		},
+		{
+			"parameters": {
+				"jsCode": "const res = $input.item.json;\nconst url = res?.choices?.[0]?.message?.content?.[0]?.image_url?.url || res?.choices?.[0]?.message?.images?.[0]?.image_url?.url || res?.choices?.[0]?.message?.images?.[0]?.url || null;\nif (!url) throw new Error('Gemini não retornou imagem (fotogravacao). Resposta: ' + JSON.stringify(res?.choices?.[0]?.message));\nreturn [{ json: { imagem_gerada: url } }];"
+			},
+			"type": "n8n-nodes-base.code",
+			"typeVersion": 2,
+			"position": [608, 2272],
+			"id": "31be7f0b-e80a-4660-8aad-9e07fb9bf9de",
+			"name": "ExtraiUrlFoto"
+		},
+		{
+			"parameters": {
+				"method": "POST",
+				"url": "=https://{{APP_HOST}}/api/omni/messages/{{ $('PreparaInputs').item.json.telefone }}@s.whatsapp.net/send-media",
+				"sendHeaders": true,
+				"headerParameters": {
+					"parameters": [
+						{ "name": "Authorization", "value": "Bearer {{OMNI_API_KEY}}" }
+					]
+				},
+				"sendBody": true,
+				"bodyParameters": {
+					"parameters": [
+						{ "name": "imageUrl", "value": "={{ $json.imagem_gerada }}" },
+						{ "name": "caption", "value": "Segue a prévia do seu produto!" }
+					]
+				},
+				"options": {}
+			},
+			"type": "n8n-nodes-base.httpRequest",
+			"typeVersion": 4.3,
+			"position": [768, 1536],
+			"id": "8acbe436-0f05-4117-aacf-105d95feeba5",
+			"name": "EnviaWhatsLogo"
+		},
+		{
+			"parameters": {
+				"method": "POST",
+				"url": "=https://{{APP_HOST}}/api/omni/messages/{{ $('PreparaInputs').item.json.telefone }}@s.whatsapp.net/send-media",
+				"sendHeaders": true,
+				"headerParameters": {
+					"parameters": [
+						{ "name": "Authorization", "value": "Bearer {{OMNI_API_KEY}}" }
+					]
+				},
+				"sendBody": true,
+				"bodyParameters": {
+					"parameters": [
+						{ "name": "imageUrl", "value": "={{ $json.imagem_gerada }}" },
+						{ "name": "caption", "value": "Segue a prévia do seu produto!" }
+					]
+				},
+				"options": {}
+			},
+			"type": "n8n-nodes-base.httpRequest",
+			"typeVersion": 4.3,
+			"position": [768, 1776],
+			"id": "36161d9e-c34b-4485-bf66-01ac547caacf",
+			"name": "EnviaWhatsTexto"
+		},
+		{
+			"parameters": {
+				"method": "POST",
+				"url": "=https://{{APP_HOST}}/api/omni/messages/{{ $('PreparaInputs').item.json.telefone }}@s.whatsapp.net/send-media",
+				"sendHeaders": true,
+				"headerParameters": {
+					"parameters": [
+						{ "name": "Authorization", "value": "Bearer {{OMNI_API_KEY}}" }
+					]
+				},
+				"sendBody": true,
+				"bodyParameters": {
+					"parameters": [
+						{ "name": "imageUrl", "value": "={{ $json.imagem_gerada }}" },
+						{
+							"name": "caption",
+							"value": "Segue a prévia do seu produto com logo e nome!"
+						}
+					]
+				},
+				"options": {}
+			},
+			"type": "n8n-nodes-base.httpRequest",
+			"typeVersion": 4.3,
+			"position": [784, 2016],
+			"id": "aca5f44c-8439-45de-867a-5df13cf8a662",
+			"name": "EnviaWhatsLogoTexto"
+		},
+		{
+			"parameters": {
+				"method": "POST",
+				"url": "=https://{{APP_HOST}}/api/omni/messages/{{ $('PreparaInputs').item.json.telefone }}@s.whatsapp.net/send-media",
+				"sendHeaders": true,
+				"headerParameters": {
+					"parameters": [
+						{ "name": "Authorization", "value": "Bearer {{OMNI_API_KEY}}" }
+					]
+				},
+				"sendBody": true,
+				"bodyParameters": {
+					"parameters": [
+						{ "name": "imageUrl", "value": "={{ $json.imagem_gerada }}" },
+						{
+							"name": "caption",
+							"value": "Segue a fotogravação do seu produto! 📸"
+						}
+					]
+				},
+				"options": {}
+			},
+			"type": "n8n-nodes-base.httpRequest",
+			"typeVersion": 4.3,
+			"position": [832, 2272],
+			"id": "8be99f9e-b275-450d-bde1-6560d306867c",
+			"name": "EnviaWhatsFoto"
+		}
+	],
+	"connections": {
+		"When Executed by Another Workflow": {
+			"main": [[{ "node": "PreparaInputs", "type": "main", "index": 0 }]]
+		},
+		"PreparaInputs": {
+			"main": [[{ "node": "BuscaImagemProduto", "type": "main", "index": 0 }]]
+		},
+		"BuscaImagemProduto": {
+			"main": [[{ "node": "MergeApiData", "type": "main", "index": 0 }]]
+		},
+		"MergeApiData": {
+			"main": [[{ "node": "Tipo de Gravação", "type": "main", "index": 0 }]]
+		},
+		"Tipo de Gravação": {
+			"main": [
+				[{ "node": "GeminiLogoEngraving", "type": "main", "index": 0 }],
+				[{ "node": "GeminiTextoEngraving", "type": "main", "index": 0 }],
+				[{ "node": "GeminiLogoTextoEngraving", "type": "main", "index": 0 }],
+				[{ "node": "GeminiFotogravacao", "type": "main", "index": 0 }]
+			]
+		},
+		"GeminiLogoEngraving": {
+			"main": [[{ "node": "ExtraiUrlLogo", "type": "main", "index": 0 }]]
+		},
+		"ExtraiUrlLogo": {
+			"main": [[{ "node": "EnviaWhatsLogo", "type": "main", "index": 0 }]]
+		},
+		"GeminiTextoEngraving": {
+			"main": [[{ "node": "ExtraiUrlTexto", "type": "main", "index": 0 }]]
+		},
+		"ExtraiUrlTexto": {
+			"main": [[{ "node": "EnviaWhatsTexto", "type": "main", "index": 0 }]]
+		},
+		"GeminiLogoTextoEngraving": {
+			"main": [[{ "node": "ExtraiUrlLogoTexto", "type": "main", "index": 0 }]]
+		},
+		"ExtraiUrlLogoTexto": {
+			"main": [[{ "node": "EnviaWhatsLogoTexto", "type": "main", "index": 0 }]]
+		},
+		"GeminiFotogravacao": {
+			"main": [[{ "node": "ExtraiUrlFoto", "type": "main", "index": 0 }]]
+		},
+		"ExtraiUrlFoto": {
+			"main": [[{ "node": "EnviaWhatsFoto", "type": "main", "index": 0 }]]
+		}
+	},
+	"settings": {
+		"executionOrder": "v1",
+		"callerPolicy": "workflowsFromSameOwner"
+	}
+}
